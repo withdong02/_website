@@ -1,93 +1,53 @@
 .info-panel {
-  height: 100%;
-  width: 100%;
   position: fixed;
-  top: 0;
-  left: 0;
-  background-size: cover;
-  background-position: center;
-  background-repeat: no-repeat;
+  inset: 0;
+  color: #173d55;
+  background-color: #f3edde;
+  background-image:
+    linear-gradient(rgb(243 237 222 / 72%), rgb(243 237 222 / 72%)),
+    url("../../blog/assets/images/paper.webp");
+  background-blend-mode: normal, multiply;
 }
 
 .info-box {
-  position: fixed;
-  right: 5%;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  flex-direction: column;
-  top: 35%;
-  z-index: 3;
-  font-family: "Slime Box";
-  background-color: transparent;
-  color: rgb(255, 255, 255);
-  font-size: 16px;
-  padding: 12px 24px;
-}
-
-.info-box-title {
-  font-size: 32px;
+  position: absolute;
+  inset: 128px clamp(24px, 5vw, 96px) 32px calc(60% + clamp(24px, 4vw, 72px));
+  display: grid;
+  align-content: safe center;
+  overflow-y: auto;
 }
 
 .info-box-content {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  text-align: left;
-  max-width: 420px;
+  width: min(100%, 30rem);
+}
+
+.info-box-title {
+  font-family: "Slime Box", sans-serif;
+  font-size: clamp(1.75rem, 3.2vw, 3.25rem);
+  font-weight: normal;
+  line-height: 1.12;
 }
 
 .info-intro {
-  margin: 12px 0 16px 0;
+  margin-top: 16px;
+  font-family: "Slime Box", sans-serif;
+  font-size: clamp(1rem, 1.3vw, 1.25rem);
   line-height: 1.6;
-  font-size: 15px;
+  text-wrap: pretty;
 }
 
-.info-list {
-  list-style: disc;
-  padding-left: 20px;
-  margin: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.info-list li {
-  line-height: 1.6;
-}
-
-.info-box a {
-  color: inherit;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  opacity: 0.85;
-  transition: opacity 0.2s ease;
-}
-
-.info-box a:hover {
-  opacity: 1;
-}
-
-@media (max-width: 1300px) {
+@media (width < 764px) {
   .info-box {
-    right: 10px;
+    /* The preview is scaled to 40% around a point 160px from the top. */
+    inset: calc(40% + 114px) clamp(16px, 5vw, 24px) 16px;
   }
-}
 
-@media (max-width: 1250px) {
-  .info-box {
-    top: 220px;
-    width: 420px;
+  .info-box-content {
+    margin-inline: auto;
   }
-}
 
-@media (max-width: 764px) {
-  .info-box {
-    bottom: 120px;
-    top: auto;
-    left: 50%;
-    right: auto;
-    transform: translateX(-50%);
-    width: 390px;
+  .info-intro {
+    margin-top: 10px;
+    line-height: 1.5;
   }
 }

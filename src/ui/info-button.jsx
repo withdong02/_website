@@ -10,6 +10,8 @@ const InfoButton = () => {
   return (
     <button
       id="info-button"
+      aria-controls="info-panel"
+      aria-expanded={isInfoPanelOpen}
       onClick={() => setIsInfoPanelOpen(!isInfoPanelOpen)}
     >
       {isInfoPanelOpen ? "Close" : "Info"}

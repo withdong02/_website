@@ -11,6 +11,7 @@ import { useCurveProgressStore } from "../stores/curve-progress.js";
 import { useGSAP } from "@gsap/react";
 import { useExperienceStore } from "../stores/experience.js";
 import { sceneReturn, startProgress } from "./navigation.js";
+import { bindSceneZoom } from "./camera/scene-zoom.js";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
@@ -25,6 +26,11 @@ const Experience = () => {
 
   const [lenis, setLenis] = useState(null);
   const hasStarted = useRef(false);
+
+  useEffect(() => {
+    if (!isExperienceReady || isInfoPanelOpen) return;
+    return bindSceneZoom(document.getElementById("canvas-container"));
+  }, [isExperienceReady, isInfoPanelOpen]);
 
   useEffect(() => {
     const lenisInstance = lenis?.lenis;
@@ -80,6 +86,8 @@ const Experience = () => {
           id="canvas-container"
           // HTML links bubble pointer events with their own local offsets.
           eventPrefix="client"
+          // Measure before the Info panel's CSS transform scales the canvas.
+          resize={{ offsetSize: true }}
           style={{
             position: "fixed",
             top: 0,

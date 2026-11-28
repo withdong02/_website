@@ -168,12 +168,12 @@ const LoadingScreen = () => {
             />
 
             <a
-              href="https://github.com/andrewwoan/aimee-weis-papercraft-world"
+              href="https://github.com/withdong02/_website/blob/main/README.md#credits"
               className="credits-link"
               target="_blank"
               rel="noopener noreferrer"
             >
-              See full list of credits here!!
+              Project credits
             </a>
 
             <div className="loading-below">

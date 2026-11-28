@@ -1,78 +1,28 @@
 import React from "react";
 import "./info-panel.css";
-import { useCurveProgressStore } from "../stores/curve-progress.js";
-
-const progressMoveRanges = {
-  winter: { start: 0, end: 0.235 },
-  spring: { start: 0.235, end: 0.49 },
-  summer: { start: 0.49, end: 0.74 },
-  fall: { start: 0.74, end: 1 },
-};
-
-const seasonImages = {
-  winter: "/images/blue.webp",
-  spring: "/images/green.webp",
-  summer: "/images/orange.webp",
-  fall: "/images/red.webp",
-};
-
-const getSeason = (scrollProgress) => {
-  for (const [season, range] of Object.entries(progressMoveRanges)) {
-    if (scrollProgress >= range.start && scrollProgress <= range.end) {
-      return season;
-    }
-  }
-  return "winter";
-};
+import { useExperienceStore } from "../stores/experience.js";
 
 const InfoPanel = () => {
-  const scrollProgress = useCurveProgressStore((state) => state.scrollProgress);
-  const season = getSeason(scrollProgress);
+  const isInfoPanelOpen = useExperienceStore((state) => state.isInfoPanelOpen);
 
   return (
-    <div
+    <section
+      id="info-panel"
       className="info-panel"
-      style={{ backgroundImage: `url(${seasonImages[season]})` }}
+      aria-labelledby="info-title"
+      inert={!isInfoPanelOpen}
     >
       <div className="info-box">
         <div className="info-box-content">
-          <div className="info-box-title">Credits:</div>
+          <h2 id="info-title" className="info-box-title">About this site</h2>
 
           <p className="info-intro">
-            This website was built for a
-            <a
-              href="https://tympanus.net/codrops/2026/05/30/the-future-of-emotional-technology-comfort-websites-for-growth-and-self-awareness/"
-              target="_blank"
-              rel="noreferrer"
-            >
-              {" "}
-              Codrops article{" "}
-            </a>
-            and{" "}
-            <a
-              href="https://www.youtube.com/watch?v=AD01pTr3gvw&feature=youtu.be"
-              target="_blank"
-              rel="noreferrer"
-            >
-              YouTube Tutorial
-            </a>
-            !! Name and details are anonymoized for privacy. See full list of
-            credits, code and Blender files on{" "}
-            <a
-              href="https://github.com/andrewwoan/aimee-weis-papercraft-world"
-              target="_blank"
-              rel="noreferrer"
-            >
-              GitHub
-            </a>
-            ! Feel free to reach out if you got any questions or just wanna say
-            hi!
+            Welcome to my little papercraft world. Follow the seasons to find
+            my writing in summer, my photos in autumn, and my friends in winter.
           </p>
-
-          <ul className="info-list"></ul>
         </div>
       </div>
-    </div>
+    </section>
   );
 };
 

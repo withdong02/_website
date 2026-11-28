@@ -1,6 +1,7 @@
 import React from "react";
 import "./zoom-slider.css";
 import { useCameraStore } from "../stores/camera.js";
+import { minZoom, maxZoom } from "../scene/camera/scene-zoom.js";
 
 const ZoomSlider = () => {
   const setZoom = useCameraStore((state) => state.setZoom);
@@ -28,8 +29,8 @@ const ZoomSlider = () => {
       <input
         type="range"
         className="zoom-slider"
-        min={1}
-        max={3}
+        min={minZoom}
+        max={maxZoom}
         step={0.01}
         value={zoom}
         onChange={handleChange}
