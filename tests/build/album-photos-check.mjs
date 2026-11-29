@@ -56,15 +56,35 @@ await remotePlugin.buildStart.call({ emitFile: file => remoteFiles.push(file) })
 assert.deepEqual(remoteFiles.map(file => file.fileName), ['album-assets/photoswipe-license.txt']);
 assert.match(remotePlugin.transformIndexHtml('<!-- album-content -->', {path:'/albums/'}), /https:\/\/images.example.test\/album-assets\//);
 assert.equal(JSON.parse(remotePlugin.load('\0virtual:album-photos').replace('export default ', ''))[0].thumb, remote.groups[0].photos[0].thumb);
+const curatedPhotos = Array.from({ length: 6 }, (_, index) => ({
+  ...catalog.photos[0], id: String(index).padStart(16, '0'),
+}));
+const autumn = [5, 3, 1, 4, 2].map(index => curatedPhotos[index].id);
+await writeFile(catalogFile, JSON.stringify({ ...catalog, photos: curatedPhotos, autumn }));
+await remotePlugin.buildStart.call({ emitFile() {} });
+const curatedScene = JSON.parse(remotePlugin.load('\0virtual:album-photos').replace('export default ', ''));
+assert.deepEqual(curatedScene.map(photo => photo.id), autumn, 'Autumn takes the selected slots in order');
+const curatedAlbum = remotePlugin.transformIndexHtml('<!-- album-content -->', { path: '/albums/' });
+assert.deepEqual([...curatedAlbum.matchAll(/data-photo-id="([^"]+)"/g)].map(match => match[1]),
+  curatedPhotos.map(photo => photo.id), 'The album keeps all photos in catalog order');
 const jpg = {...catalog, photos:[{...catalog.photos[0], thumb:'照片 1.jpg', view:'照片 1.jpg'}]};
 await writeFile(catalogFile, JSON.stringify(jpg));
 assert.equal((await readAlbumCatalog(catalogFile)).groups[0].photos[0].view, catalog.baseUrl + encodeURIComponent('照片 1.jpg'), 'Original JPG filenames are safely encoded and usable for both views');
+await writeFile(catalogFile, JSON.stringify({ ...jpg, cosPreviews: true,
+  photos: [{ ...jpg.photos[0], width: 2304, height: 4096 }] }));
+const optimized = (await readAlbumCatalog(catalogFile)).groups[0].photos[0];
+assert.equal(optimized.original, catalog.baseUrl + encodeURIComponent('照片 1.jpg'));
+assert.equal(optimized.thumb, optimized.original + '?imageMogr2/thumbnail/640x640/format/webp/quality/80');
+assert.equal(optimized.view, optimized.original + '?imageMogr2/thumbnail/1600x1600/format/webp/quality/80');
+assert.deepEqual([optimized.width, optimized.height], [900, 1600]);
+assert(albumMarkup([{ photos: [optimized] }]).includes(`data-original="${optimized.original}"`));
 for (const invalid of [
   {...catalog, baseUrl:'http://images.example.test/'},
   {...catalog, photos:null},
   {...catalog, photos:[{...catalog.photos[0], thumb:'../private.webp'}]},
   {...catalog, photos:[{...catalog.photos[0], width:0}]},
   {...catalog, photos:[catalog.photos[0], catalog.photos[0]]},
+  {...catalog, photos:curatedPhotos, autumn:[...autumn.slice(0, 4), 'ffffffffffffffff']},
 ]) {
   await writeFile(catalogFile, JSON.stringify(invalid));
   await assert.rejects(readAlbumCatalog(catalogFile));

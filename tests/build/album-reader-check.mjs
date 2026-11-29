@@ -39,8 +39,11 @@ function browser(hash = '', state = {}, deferred = false, imagesPending = false)
   }
   let resolveModule, rejectModule;
   const pending = deferred ? new Promise((resolve, reject) => { resolveModule = resolve; rejectModule = reject; }) : Promise.resolve({ default: PhotoSwipe });
-  vm.runInNewContext(script, { document, window, location, history, loadPhotoSwipe: () => pending });
+  let endLoading;
+  vm.runInNewContext(script, { document, window, location, history, loadPhotoSwipe: () => pending,
+    setTimeout(callback) { endLoading = callback; } });
   return { links, location, history, window, instances, gallery, loading, get viewer() { return instances.at(-1); },
+    endLoading,
     resolveModule() { resolveModule({ default: PhotoSwipe }); }, rejectModule() { rejectModule(Error('Network failure')); },
     click(index, extras = {}) {
       const event = { target: { closest: () => links[index] }, button: 0, preventDefault() { this.prevented = true; }, ...extras };
@@ -70,13 +73,20 @@ const loading = browser('#photo=first', {}, false, true);
 loading.links[0].loaded(); loading.links[1].loaded();
 await settled();
 assert(loading.gallery.busy && !loading.loading.removed, 'Keep the whole wall hidden while any image is pending');
-assert.equal(loading.instances.length,0,'Deep links also wait for image decoding');
+assert.equal(loading.viewer.currIndex, 0, 'A deep link opens before unrelated thumbnails finish');
 loading.links[2].failed(Error('Image unavailable'));
 await settled();
 assert(!loading.gallery.busy && loading.loading.removed, 'A failed image must not block the ready wall');
 assert(loading.links[2].classList.has('image-failed'));
 assert.match(loading.links[2].image.alt,/未能加载/);
 assert.equal(loading.viewer.currIndex,0);
+
+const slow = browser('#photo=second', {}, false, true);
+await settled();
+assert.equal(slow.viewer.currIndex, 1, 'A deep link also opens when its own thumbnail is still pending');
+slow.endLoading();
+await settled();
+assert(!slow.gallery.busy && slow.loading.removed, 'Slow images cannot keep the whole page hidden');
 
 const direct = browser('#photo=third');
 await settled();

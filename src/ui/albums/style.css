@@ -34,6 +34,7 @@ body:has(.album-loading) .site-header, body:has(.album-loading) .page-heading, b
 .skip-link:focus { transform: none; }
 .image-failed img { min-height: 160px; font-size: 14px; color: var(--ink); }
 .pswp { --pswp-bg: var(--paper); --pswp-icon-color: var(--ink); --pswp-icon-color-secondary: var(--card); --pswp-error-text-color: var(--ink); }
+.pswp__original { align-self: center; padding: 12px; color: var(--ink); text-decoration: underline; pointer-events: auto; }
 .pswp__img--placeholder { background: var(--paper); }
 .pswp__bg::before { content: ""; position: absolute; inset: 0; background: var(--paper-texture) repeat; background-size: 256px; opacity: .17; mix-blend-mode: multiply; }
 .pswp .pswp__button--arrow { top: auto; bottom: max(env(safe-area-inset-bottom), calc((100% - min(72vh, 720px)) / 2 - 40px)); width: 44px; height: 44px; margin: 0; visibility: visible; }

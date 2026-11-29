@@ -4,9 +4,13 @@
 
 ## 相册照片
 
+2026-11-29：相册清单记录 COS 根目录下按日期编号的 16 张 JPG，按日期及同日编号倒序展示，11 月 24 日的照片沿用原 ID。`autumn` 按场景插页顺序指定五个相册照片 ID，本次选用 11 月 29 日的 4、8、2、3、7 号。旧样片目录已由用户移除。
+
+`cosPreviews` 启用时，相册列表和秋季场景读取 COS 实时生成的最长边 640 像素 WebP，单图预览读取最长边 1600 像素 WebP，原始 JPG 由“查看原图”单独打开。秋季照片在场景启动后独立加载，图片未就绪时显示相框底纸。相册封面最多等待两秒，单图直达无需等待缩略图。首页原生 Blog 链接直达 Hugo 的 `/posts/`。
+
 相册和博客的背景配色、纸纹及格子层共用 `blog/assets/css/paper-theme.css`；格子运行脚本复用 `blog/assets/js/starfield.js`，主题按钮复用 `blog/assets/js/theme.js`，共用 localStorage 的 theme。Hugo 与 Vite 分别构建同一来源，不加载微型四季的脚本或图集。
 
-2026-11-25 当前方案：按用户要求直接使用 `website-albums-1356670526.cos.ap-nanjing.myqcloud.com` 根目录已有的 8 张 JPG；不要求上传 WebP，不启用在线图片处理。`assets/photos/catalog.json` 保存稳定 ID、文件名、尺寸与 HTTPS 基址，thumb/view 指向同一 JPG，访问时编码中文文件名。相册与秋季组件共用清单；CI 构建仅读取清单，不依赖原件或下载图片，不复制远程照片到 dist。只有照片使用 COS；模型、字体、纸纹等随既有静态构建发布。
+2026-11-25 初次接入：按用户要求直接使用 `website-albums-1356670526.cos.ap-nanjing.myqcloud.com` 根目录已有的 8 张 JPG；不要求上传 WebP，不启用在线图片处理。`assets/photos/catalog.json` 保存稳定 ID、文件名、尺寸与 HTTPS 基址，thumb/view 指向同一 JPG，访问时编码中文文件名。相册与秋季组件共用清单；CI 构建仅读取清单，不依赖原件或下载图片，不复制远程照片到 dist。只有照片使用 COS；模型、字体、纸纹等随既有静态构建发布。
 
 实测 8 张 JPG 均返回 200，字节及尺寸与本机原件一致，无 EXIF；生产域名与 `http://127.0.0.1:5175` 的 GET 跨域已生效。浏览器确认相册 8 张远程 JPG、大图、秋季墙加载与往返；HEAD 未返回跨域头，不影响当前图片 GET 加载。新增照片时上传 JPG，并在 catalog 中补充文件名、尺寸和唯一 ID，原件本地保留；移动已有文件需同步清单。尚未提交、上线或真机验收。
 

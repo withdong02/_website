@@ -29,9 +29,20 @@
     />
 
     <title>withdong02 · Papercraft World</title>
+    <style>
+      .direct-blog {
+        position: fixed;
+        z-index: 2147483647;
+        top: max(16px, env(safe-area-inset-top));
+        left: max(16px, env(safe-area-inset-left));
+        color: #fff;
+        text-decoration: none;
+      }
+    </style>
   </head>
   <body>
     <div id="root"></div>
+    <a class="direct-blog" href="/posts/">Blog</a>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

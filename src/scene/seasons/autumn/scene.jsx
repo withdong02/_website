@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useFrame } from "@react-three/fiber";
 import { Html, useGLTF } from "@react-three/drei";
+import { LoadingManager, TextureLoader } from "three";
 import { useTextureMaterial } from "../../materials/use-texture-material.jsx";
 import { useCurveProgressStore } from "../../../stores/curve-progress.js";
 import { useCameraStore } from "../../../stores/camera.js";
@@ -8,6 +9,9 @@ import { useExperienceStore } from "../../../stores/experience.js";
 import { rememberScene, sceneLinkInView } from "../../navigation.js";
 import albumPhotos from "virtual:album-photos";
 import "./scene.css";
+
+// Photos load in the background so COS cannot block entry to the scene.
+const albumTextureLoader = new TextureLoader(new LoadingManager());
 
 function AlbumLink({ node, remember }) {
   const group = useRef();
@@ -33,7 +37,28 @@ function AlbumLink({ node, remember }) {
 }
 
 function PhotoInsert({ node, src, demo, photo, transparent = false }) {
-  const material = useTextureMaterial(src, { side: "double", transparent });
+  const material = useTextureMaterial(photo ? "/textures/autumn-album-sample.webp" : src, { side: "double", transparent });
+  const [readySrc, setReadySrc] = useState(null);
+  useEffect(() => {
+    if (!photo) return;
+    const preview = material.map;
+    let cancelled = false;
+    const texture = albumTextureLoader.load(src, loaded => {
+      if (cancelled) return;
+      loaded.colorSpace = preview.colorSpace;
+      loaded.flipY = preview.flipY;
+      loaded.generateMipmaps = preview.generateMipmaps;
+      material.map = loaded;
+      material.needsUpdate = true;
+      setReadySrc(src);
+    });
+    return () => {
+      cancelled = true;
+      material.map = preview;
+      material.needsUpdate = true;
+      texture.dispose();
+    };
+  }, [material, photo, src]);
   const geometry = useMemo(() => {
     // Keep the cached GLTF geometry alive, including its WebGPU index buffer.
     const copy = node.geometry;
@@ -60,7 +85,7 @@ function PhotoInsert({ node, src, demo, photo, transparent = false }) {
     copy.setAttribute("uv", uv);
     return copy;
   }, [node.geometry, node.userData.photo_index, node.userData.book_page, demo, photo]);
-  return <mesh name={node.name} geometry={geometry} material={material}
+  return <mesh name={node.name} geometry={geometry} material={material} visible={!photo || readySrc === src}
     position={node.position} rotation={node.rotation} scale={node.scale} />;
 }
 

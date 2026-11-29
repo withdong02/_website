@@ -7,20 +7,39 @@ import sharp from 'sharp';
 const escape = value => String(value).replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
 
 export async function readAlbumCatalog(filename) {
-  const { baseUrl, photos } = JSON.parse(await readFile(filename, 'utf8'));
+  const { baseUrl, photos, autumn, cosPreviews } = JSON.parse(await readFile(filename, 'utf8'));
   const base = new URL(baseUrl);
   if (base.protocol !== 'https:' || base.username || base.password || base.search || base.hash) throw new Error('Album baseUrl must be a public HTTPS directory');
   if (!Array.isArray(photos)) throw new Error('Album photos must be an array');
   if (!base.pathname.endsWith('/')) base.pathname += '/';
-  const ids = new Set();
+  const byId = new Map();
   const imageName = /^[^/\\?#]+\.(?:jpe?g|png|webp|avif)$/i;
   for (const photo of photos) {
-    if (!/^[a-f0-9]{16}$/.test(photo.id) || ids.has(photo.id) || typeof photo.title !== 'string' ||
+    if (!/^[a-f0-9]{16}$/.test(photo.id) || byId.has(photo.id) || typeof photo.title !== 'string' ||
       !Number.isInteger(photo.width) || photo.width <= 0 || !Number.isInteger(photo.height) || photo.height <= 0 ||
       !imageName.test(photo.thumb) || !imageName.test(photo.view)) throw new Error('Invalid photo in album catalog');
-    ids.add(photo.id);
+    const thumb = new URL(encodeURIComponent(photo.thumb), base).href;
+    const view = new URL(encodeURIComponent(photo.view), base).href;
+    const entry = { id: photo.id, title: photo.title, width: photo.width, height: photo.height, thumb, view };
+    if (cosPreviews === true) {
+      const scale = Math.min(1, 1600 / Math.max(photo.width, photo.height));
+      Object.assign(entry, { original: view,
+        thumb: `${thumb}?imageMogr2/thumbnail/640x640/format/webp/quality/80`,
+        view: `${view}?imageMogr2/thumbnail/1600x1600/format/webp/quality/80`,
+        width: Math.max(1, Math.round(photo.width * scale)),
+        height: Math.max(1, Math.round(photo.height * scale)) });
+    }
+    byId.set(photo.id, entry);
   }
-  return { groups: photos.length ? [{ photos: photos.map(photo => ({ ...photo, thumb: new URL(encodeURIComponent(photo.thumb), base).href, view: new URL(encodeURIComponent(photo.view), base).href })) }] : [], files: new Map() };
+  if (autumn !== undefined && (!Array.isArray(autumn) || autumn.length !== 5 ||
+    new Set(autumn).size !== autumn.length || autumn.some(id => !byId.has(id)))) {
+    throw new Error('Autumn selection must contain five distinct album photo IDs');
+  }
+  return {
+    groups: byId.size ? [{ photos: [...byId.values()] }] : [],
+    autumn: autumn?.map(id => byId.get(id)),
+    files: new Map(),
+  };
 }
 
 export async function buildAlbumPhotos(source, cache) {
@@ -66,7 +85,7 @@ export async function buildAlbumPhotos(source, cache) {
 
 export function albumMarkup(groups) {
   if (!groups.length) return '<section class="empty-state" aria-labelledby="empty-title"><span class="empty-frame" aria-hidden="true"></span><h2 id="empty-title">暂无照片</h2></section>';
-  return `<p class="album-loading" role="status" aria-live="polite" lang="en">Loading photos…</p><noscript><style>.photo-grid[aria-busy="true"]{display:flex}.album-loading{display:none}body .site-header,body .page-heading,body .skip-link{visibility:visible}</style></noscript><div class="photo-grid" aria-label="照片总览" aria-busy="true">${groups.flatMap(group => group.photos).map(photo => `<a class="photo" id="photo-${photo.id}" href="${photo.view}" style="--photo-ratio:${photo.width / photo.height}" data-pswp-width="${photo.width}" data-pswp-height="${photo.height}" data-photo-id="${photo.id}" aria-label="查看 ${escape(photo.title)}"><img src="${photo.thumb}" width="${photo.width}" height="${photo.height}" alt="${escape(photo.title)}" loading="eager" decoding="async"></a>`).join('')}</div>`;
+  return `<p class="album-loading" role="status" aria-live="polite" lang="en">Loading photos…</p><noscript><style>.photo-grid[aria-busy="true"]{display:flex}.album-loading{display:none}body .site-header,body .page-heading,body .skip-link{visibility:visible}</style></noscript><div class="photo-grid" aria-label="照片总览" aria-busy="true">${groups.flatMap(group => group.photos).map(photo => `<a class="photo" id="photo-${photo.id}" href="${photo.view}"${photo.original ? ` data-original="${photo.original}"` : ''} style="--photo-ratio:${photo.width / photo.height}" data-pswp-width="${photo.width}" data-pswp-height="${photo.height}" data-photo-id="${photo.id}" aria-label="查看 ${escape(photo.title)}"><img src="${photo.thumb}" width="${photo.width}" height="${photo.height}" alt="${escape(photo.title)}" loading="eager" decoding="async"></a>`).join('')}</div>`;
 }
 
 export function albumPhotosPlugin() {
@@ -75,7 +94,10 @@ export function albumPhotosPlugin() {
     name: 'album-photos',
     resolveId(id) { if (id === 'virtual:album-photos') return '\0virtual:album-photos'; },
     load(id) {
-      if (id === '\0virtual:album-photos') return `export default ${JSON.stringify(album.groups.flatMap(group => group.photos).slice(0, 5))}`;
+      if (id === '\0virtual:album-photos') {
+        const photos = album.autumn ?? album.groups.flatMap(group => group.photos).slice(0, 5);
+        return `export default ${JSON.stringify(photos)}`;
+      }
     },
     configResolved(config) { root = config.root; command = config.command; },
     async buildStart() {

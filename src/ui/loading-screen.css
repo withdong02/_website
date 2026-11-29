@@ -129,18 +129,24 @@
 
 .enter-button {
   z-index: 10;
-  font-family: "Slime Box";
   background-color: transparent;
+  color: rgb(230, 230, 230);
+}
+
+.enter-button,
+.direct-blog {
+  font-family: "Slime Box", sans-serif;
   outline: none;
   border: 3px dashed transparent;
   border-radius: 12px;
-  color: rgb(230, 230, 230);
   font-size: 28px;
   padding: 9px 24px;
 }
 
 .enter-button:hover,
-.enter-button:focus-visible {
+.enter-button:focus-visible,
+.direct-blog:hover,
+.direct-blog:focus-visible {
   cursor: pointer;
   border-color: white;
 }

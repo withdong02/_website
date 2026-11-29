@@ -6,14 +6,15 @@ import '../../../blog/assets/js/scene-return.js';
 
 const links = [...document.querySelectorAll('.photo')];
 const gallery = document.querySelector('.photo-grid');
-const imagesReady = Promise.all(links.map(async link => {
+const decoded = Promise.all(links.map(async link => {
   const img = link.querySelector('img');
   try { await img.decode(); }
   catch {
     link.classList.add('image-failed');
     img.alt = `${img.alt}（照片未能加载，点击重试）`;
   }
-})).then(() => {
+}));
+Promise.race([decoded, new Promise(resolve => setTimeout(resolve, 2000))]).then(() => {
   gallery?.removeAttribute('aria-busy');
   document.querySelector('.album-loading')?.remove();
 });
@@ -35,7 +36,6 @@ function restorePosition() {
 async function openPhoto(index) {
   if (!links[index]) return;
   if (viewer) { viewer.goTo(index); return; }
-  await imagesReady;
   if (opening) return;
   opening = true;
   let PhotoSwipe;
@@ -50,7 +50,7 @@ async function openPhoto(index) {
   if (activeIndex < 0) return;
   returnLink = links[activeIndex];
   scrollPosition = window.scrollY;
-  viewer = new PhotoSwipe({ dataSource: photos, index: activeIndex, loop: false, returnFocus: false,
+  viewer = new PhotoSwipe({ dataSource: photos, index: activeIndex, loop: false, preload: [0, 0], returnFocus: false,
     bgOpacity: 1, showHideAnimationType: 'none', counter: false, zoom: false,
     paddingFn: ({ x, y }) => {
       const space = (y - Math.min(y * .72, 720)) / 2;
@@ -60,6 +60,22 @@ async function openPhoto(index) {
     closeTitle: '返回照片墙 (Esc)', arrowPrevTitle: '上一张', arrowNextTitle: '下一张',
     errorMsg: '照片加载失败，请关闭后重试。' });
   viewer.on('afterInit', () => viewer.element.setAttribute('aria-label', '照片预览'));
+  if (links.some(link => link.dataset.original)) viewer.on('uiRegister', () => {
+    viewer.ui.registerElement({
+      name: 'original', tagName: 'a', order: 19, html: '查看原图',
+      onInit(element, galleryViewer) {
+        element.target = '_blank';
+        element.rel = 'noopener';
+        const update = () => {
+          const original = links[galleryViewer.currIndex].dataset.original;
+          element.hidden = !original;
+          if (original) element.href = original;
+        };
+        update();
+        galleryViewer.on('change', update);
+      },
+    });
+  });
   viewer.on('change', () => history.replaceState(history.state, '', `#photo=${links[viewer.currIndex].dataset.photoId}`));
   viewer.on('destroy', () => {
     viewer = null;
