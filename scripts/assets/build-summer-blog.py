@@ -63,7 +63,7 @@ wall = next(obj for obj in created if obj["original_node"] == "Scene_3_Summer_3"
 COPY = {
     "intro-title": "My Blog",
     "intro": "I'm a student focused on\nbackend development.\n\nHere I share my notes,\nexperiments, and projects.",
-    "topics": "AI Coding · Java · Spring\nMySQL · Algorithms · Security",
+    "topics": "AI Coding · Java · Agent\nDatabase · Security",
     "articles-title": "Articles", "articles-description": "Notes, experiments,\nand projects.",
     "tags-title": "Tags", "tags-description": "Explore by\nkeyword.",
     "categories-title": "Categories", "categories-description": "Browse by topic.",

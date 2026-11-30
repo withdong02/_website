@@ -70,7 +70,7 @@
 
 - 用户要求简洁、迅速上手、与全站一致的纸艺感；此前参考的 ContentLayoutTransition、3DCarousel、Afilmory、Hugo Gallery 未被选定。采用 `/albums/` 独立 HTML，沿用 Slime Box 标题与真实纸纤维纹理，以暖白底纸（`#f3edde`）、棕字（`#63452e`）、浅色相框与薄阴影呼应秋季。中文说明沿用系统中文字体。照片保持原比例、相框摆正，不倾斜堆叠，不加入强制开场或复杂转场。
 - 有照片时先显示分组链接、照片数量与组内网格；子目录按相对路径分组，根目录照片归入“未分组”，标题使用文件名。网格由桌面三列，在 800px 及以下改为两列、520px 及以下改为单列。PhotoSwipe 负责大图、缩放、滑动、方向键和 Esc；开启关闭不播放动画，单图地址可复制、直达和刷新，关闭返回原浏览位置与焦点。未接入真实照片时只显示诚实空状态，不将场景示意图搬入相册。
-- 五张照片、相框、绳和标牌统一跳转同一个相册，原生链接支持键盘。仅在秋季、场景就绪且介绍面板关闭时启用；入口沿用原素材，不改变构图、角色、路线或探索距离。相册期间不加载三维场景，返回复用现有历史恢复，兜底地址为 `/?resume=albums`。
+- 五张照片、相框、绳和标牌统一跳转同一个相册，原生链接支持键盘。标牌居中显示 `Photos`。仅在秋季、场景就绪且介绍面板关闭时启用；入口沿用原素材，不改变构图、角色、路线或探索距离。相册期间不加载三维场景，返回复用现有历史恢复，兜底地址为 `/?resume=albums`。
 - 真实照片、真机触屏与低性能验收待补；本轮为本地可审查实现，未发布。照片原件和派生资源约定见 `docs/assets.md#相册照片`。
 
 ## 2026-11-21 博客返回场景
@@ -224,7 +224,7 @@
 | 右下 Cali | Categories，文件夹纸片 | `Browse by topic.` |
 | 右上 Boston | Archives，带装订条的折角纸页 | `Browse by date.` |
 
-- 简介标题为 `My Blog`，正文为 `I'm a student focused on backend development. Here I share my notes, experiments, and projects.`。六个主题词为 `AI Coding · Java · Spring`、`MySQL · Algorithms · Security`，沿用墙面小字，不做技术栈徽章墙，也不表示技术熟练度。
+- 简介标题为 `My Blog`，正文为 `I'm a student focused on backend development. Here I share my notes, experiments, and projects.`。五个主题词分两行显示为 `AI Coding · Java · Agent` 和 `Database · Security`，沿用墙面小字，不做技术栈徽章墙，也不表示技术熟练度。
 - `scripts/assets/build-summer-blog.py` 生成独立 `public/models/summer-blog.glb` 及 `public/textures/summer-blog-{1,2,3,paper,text}.webp`；第四张图集沿用原 `Scene_3_Summer_4.webp`。新组件 `src/scene/seasons/summer/scene.jsx` 由 `src/scene/world.jsx` 挂载；原 GLB、四张图集、字体和 Blender 源文件作为重建输入保留。四处海草、螃蟹与遮阳伞共六处动画沿用原枢轴及参数。
 - 真实运行截图为 `.tmp/summer-blog-desktop.png`、`.tmp/summer-blog-narrow-left.png`、`.tmp/summer-blog-narrow-middle.png`、`.tmp/summer-blog-narrow-right.png`。最终修补已避开 Articles 说明与路线的重叠，并将第二朵云贴合实际墙面前侧；独立复核结论为 `ship`。八项自动检查、lint 和生产构建通过，主包约 1.90 MB 的既有体积警告仍在。
 - 320×720 和 390×844 浏览器沿路采样均为四模块找到完整边界、标题和说明中心射线无遮挡的视角，最佳进度分别为 Articles `0.56`、Tags `0.58`、Categories `0.64`、Archives `0.70`；不要求窄屏一帧容纳整墙，人物经过时仍会短暂遮挡。记录 `.tmp/summer-blog-waypoint-audit-320.json`、`.tmp/summer-blog-waypoint-audit-390.json`。3.4 秒采样验证六处配景动画在动，四处海草纵向比例跨度为 `0.60/0.20/0.20/0.20`、螃蟹为 `0.10`、伞转角约 `0.20` 弧度，记录 `.tmp/summer-blog-motion-audit.json`；这些不是实际触屏或低性能手机验收。

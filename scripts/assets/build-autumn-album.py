@@ -476,12 +476,12 @@ for i, (x,y,z,size,angle,color_code) in enumerate([(-7.8,5.0,6.20,.86,.55,"#efdf
 
 # Keep the original SlimeBox label on its own full-image UVs, like the photographs.
 label_path = ROOT / "public/textures/autumn-gallery-label.webp"
-subprocess.run([shutil.which("python"), "-c", "from PIL import Image,ImageDraw,ImageFont; import sys; im=Image.new('RGB',(768,300),'#ead9b8'); d=ImageDraw.Draw(im); f=sys.argv[1]; d.text((384,15),'Photos',font=ImageFont.truetype(f,110),fill='#694225',anchor='mt'); d.text((384,180),'View gallery',font=ImageFont.truetype(f,49),fill='#694225',anchor='mt'); im.save(sys.argv[2],quality=94,method=6)", str(ROOT/"public/fonts/SlimeBox.woff"), str(label_path)], check=True)
+subprocess.run([shutil.which("python"), "-c", "from PIL import Image,ImageDraw,ImageFont; import sys; im=Image.new('RGB',(768,300),'#ead9b8'); d=ImageDraw.Draw(im); f=sys.argv[1]; d.text((384,154),'Photos',font=ImageFont.truetype(f,110),fill='#694225',anchor='mm'); im.save(sys.argv[2],quality=94,method=6)", str(ROOT/"public/fonts/SlimeBox.woff"), str(label_path)], check=True)
 sign_matrix = paper_frame(grounded(-8.8,8.6)+Vector((0,0,.45)), .77)
 sign = box("autumn-gallery-sign", (0,0,0),(2.30,.06,.90),CREAM)
 sign.matrix_world = sign_matrix
 label = rectangle("autumn-gallery-title",2.05,.80,CREAM,sign_matrix @ Matrix.Translation((0,-.045,0)))
-label["text"] = "Photos / View gallery"
+label["text"] = "Photos"
 
 scene = bpy.context.scene
 scene.render.engine = "CYCLES"

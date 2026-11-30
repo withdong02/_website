@@ -51,6 +51,7 @@ const assertFullImageUV = node => {
   assert.deepEqual(uvCorners, new Set(["0,0", "0,1", "1,0", "1,1"]));
 };
 assertFullImageUV(get("autumn-gallery-title"));
+assert.equal(get("autumn-gallery-title").userData.text, "Photos");
 for (let i = 0; i < 2; i++) {
   const text = get(`autumn-book-text-${i}`);
   assertFullImageUV(text);

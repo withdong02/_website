@@ -55,7 +55,7 @@ for (const [slug, waypoint, title, description, anchor] of [
   }
 }
 assert.equal(get("summer-intro").extras.text.replace(/\s+/g, " "), "I'm a student focused on backend development. Here I share my notes, experiments, and projects.");
-assert.equal(get("summer-topics").extras.text.replace(/\s+/g, " "), "AI Coding · Java · Spring MySQL · Algorithms · Security");
+assert.equal(get("summer-topics").extras.text, "AI Coding · Java · Agent\nDatabase · Security");
 const animated = meshes.filter(node => node.extras?.motion);
 assert.equal(animated.length, 6, "Retain four seaweeds, crab and umbrella animation pivots");
 for (const node of animated) assert(node.translation?.some(value => Math.abs(value) > .1), "Animated components keep original local pivots");
