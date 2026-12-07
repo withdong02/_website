@@ -9,6 +9,7 @@ import tarfile
 import tempfile
 import unittest
 from unittest.mock import patch
+from urllib.parse import urlsplit
 
 sys.dont_write_bytecode = True
 
@@ -24,7 +25,8 @@ class DeploySiteCheck(unittest.TestCase):
         self.base = Path(tempfile.mkdtemp(prefix='deploy-check-', dir=workspace / '.tmp/checks'))
         self.source = self.base / 'source'
         for name in ['index.html', 'posts/index.html', 'tags/index.html',
-                     'categories/index.html', 'archives/index.html', 'draco/draco_decoder.wasm']:
+                     'categories/index.html', 'archives/index.html', 'albums/index.html',
+                     'contact/index.html', 'draco/draco_decoder.wasm']:
             file = self.source / name
             file.parent.mkdir(parents=True, exist_ok=True)
             file.write_bytes(name.encode())
@@ -36,7 +38,7 @@ class DeploySiteCheck(unittest.TestCase):
         good.mkdir()
         with self.archive.open('rb') as stream:
             manifest = deploy_site.unpack(stream, good)
-        self.assertEqual(len(manifest), 6)
+        self.assertEqual(len(manifest), 8)
         for name, link in [('site/../../escaped', False), ('site/link', True)]:
             stream = io.BytesIO()
             with tarfile.open(fileobj=stream, mode='w:gz') as archive:
@@ -63,6 +65,33 @@ class DeploySiteCheck(unittest.TestCase):
             deploy_site.unpack(stream, self.base / 'corrupt')
         with self.assertRaisesRegex(ValueError, 'Expected deploy'):
             deploy_site.deploy(self.base, 'deploy ../../etc; whoami', io.BytesIO())
+
+    def test_required_pages_are_verified(self):
+        required_pages = ('albums/index.html', 'contact/index.html')
+        for name in required_pages:
+            with self.subTest(name=name):
+                renamed = self.source / name
+                renamed.rename(renamed.with_suffix('.html.bak'))
+                archive_path = self.base / f'without-{name.split("/")[0]}.tar.gz'
+                deploy_site.package(self.source, archive_path)
+                renamed.with_suffix('.html.bak').rename(renamed)
+                with archive_path.open('rb') as stream:
+                    with self.assertRaisesRegex(ValueError, f'Missing required file: {name}'):
+                        deploy_site.unpack(stream, self.base / archive_path.stem)
+
+        with self.archive.open('rb') as stream:
+            manifest = deploy_site.unpack(stream, self.base / 'probe')
+        probed = []
+
+        def serve_file(command):
+            name = urlsplit(command[-1]).path.lstrip('/')
+            probed.append(name)
+            return (self.source / name).read_bytes()
+
+        with patch.object(deploy_site.subprocess, 'check_output', side_effect=serve_file):
+            deploy_site.probe(manifest)
+        for name in required_pages:
+            self.assertIn(name, probed)
 
     @unittest.skipIf(os.name == 'nt', 'Incremental hardlinks run on the Linux server')
     def test_incremental_files_and_immutable_previous(self):

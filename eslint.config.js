@@ -31,6 +31,11 @@ export default defineConfig([
     },
   },
   {
+    files: ['blog/assets/games/*.js'],
+    extends: [js.configs.recommended],
+    languageOptions: { sourceType: 'script', globals: globals.browser },
+  },
+  {
     files: ['scripts/**/*.{js,mjs}', 'tests/**/*.mjs', '*.config.js'],
     extends: [js.configs.recommended],
     languageOptions: { globals: globals.node },

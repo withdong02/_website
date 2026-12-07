@@ -1,6 +1,6 @@
 # 四季纸艺个人网站
 
-以四季纸艺场景为首页的个人网站。沿场景路线探索，夏季纸卡通往博客，秋季照片墙通往相册。三部分一同构建为静态站点。[访问网站](https://blog.withdong02.top/)
+以四季纸艺场景为首页的个人网站。夏季纸卡通往博客，秋季照片墙通往相册，冬季邮筒通往联系页。各入口一同构建为静态站点。[访问网站](https://blog.withdong02.top/)
 
 <a name="credits"></a>
 
@@ -22,7 +22,7 @@
 
 ## 本地开发
 
-需要 Node.js、npm 和 Hugo extended。在项目根目录运行 `npm ci`，再分别启动两个服务。
+使用与 CI 一致的 Node.js 24、npm 和 Hugo extended 0.161.1。运行部署测试需要 Python 3.12 或更新版本。先用 `node --version`、`hugo version`、`python --version` 确认终端选中了对应版本，再在项目根目录运行 `npm ci`。
 
 ```powershell
 # 终端一
@@ -50,7 +50,7 @@ python -m http.server 5175 --bind 127.0.0.1 --directory dist
 | --- | --- |
 | [场景](./src/scene/)、[界面](./src/ui/)、[共享状态](./src/stores/) | 首页源码 |
 | [布局](./blog/layouts/)、[资源](./blog/assets/) | 博客模板覆盖和样式 |
-| [相册入口](./albums/)、[相册界面](./src/ui/albums/)、[照片清单](./assets/photos/catalog.json) | 秋季照片墙使用清单的前五张 |
+| [相册入口](./albums/)、[相册界面](./src/ui/albums/)、[照片清单](./assets/photos/catalog.json) | 秋季照片墙按清单的 `autumn` 字段选取五张 |
 | [发布资源](./public/)、[源素材](./assets/) | 场景和站点素材 |
 | [工具脚本](./scripts/)、[检查脚本](./tests/) | 素材、构建和部署 |
 

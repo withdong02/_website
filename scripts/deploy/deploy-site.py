@@ -13,6 +13,13 @@ import tarfile
 from urllib.parse import quote
 
 
+REQUIRED_FILES = (
+    'index.html', 'posts/index.html', 'tags/index.html', 'categories/index.html',
+    'archives/index.html', 'albums/index.html', 'contact/index.html',
+    'draco/draco_decoder.wasm',
+)
+
+
 def file_hash(file):
     return hashlib.sha256(file.read_bytes()).hexdigest()
 
@@ -76,8 +83,7 @@ def unpack(stream, destination, previous=None):
     for name, expected in manifest.items():
         if file_hash(site / name) != expected:
             raise ValueError(f'Hash mismatch: {name}')
-    for name in ['index.html', 'posts/index.html', 'tags/index.html',
-                 'categories/index.html', 'archives/index.html', 'draco/draco_decoder.wasm']:
+    for name in REQUIRED_FILES:
         if name not in manifest:
             raise ValueError(f'Missing required file: {name}')
     return manifest
@@ -90,8 +96,7 @@ def replace_link(target, link):
 
 
 def probe(manifest):
-    names = ['index.html', 'posts/index.html', 'tags/index.html',
-             'categories/index.html', 'archives/index.html', 'draco/draco_decoder.wasm']
+    names = list(REQUIRED_FILES)
     names += sorted(name for name in manifest if name.startswith('posts/') and name.endswith('/index.html'))[:1]
     for name in names:
         data = subprocess.check_output([

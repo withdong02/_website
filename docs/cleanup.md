@@ -1,6 +1,20 @@
 # 待手动清理
 
-项目规则禁止批量删除，因此本次没有执行批量删除。以下文件已退出源码与发布目录，原字节暂存在 `.tmp/cleanup-2026-11-21/`，供复核后手动删除。
+## 当前候选
+
+| 路径 | 处理依据 |
+| --- | --- |
+| `blog/assets/images/contact/author.jpg` | 旧 GitHub 头像。联系页现用主题的 GitHub 图标，当前模板和构建均无引用。 |
+| `.tmp/builds/site-*/` | 旧构建暂存和历次输出备份。保留仍需对照的构建及最新一次 `previous-dist/`，其余按目录手动清理。 |
+| `.tmp/checks/blog/` | 原固定 Hugo 检查目录，含历史输出。当前使用新的 `.tmp/checks/blog-*/`；旧检查目录只在复核时需要。 |
+| `.tmp/checks/blog-*/`、`.tmp/checks/album-*/`、`.tmp/checks/merge-*/`、`.tmp/checks/deploy-check-*/` | 已完成检查的生成目录。保留正在排查故障的输出。 |
+| `.tmp/deploy/album-upload/`、`.tmp/deploy/album-upload.zip` | 早期相册 WebP 上传准备。当前相册使用 COS 根目录的 JPG，保留历史材料另有需要时可跳过。 |
+
+保留当前用于预览的 `dist/`、`assets/photos/personal/` 下的照片原件、`assets/` 下的美术重建素材，及仍有用的 `.tmp/maintenance/` 和 `.tmp/preview/` 验收证据。清理结论由用户执行。
+
+## 2026-11-21 整理记录
+
+以下文件当时已退出源码与发布目录，曾放入 `.tmp/cleanup-2026-11-21/`。该目录在 2026-12-07 本机盘点时已不存在。
 
 | 原位置 | 原因 |
 | --- | --- |
@@ -33,9 +47,3 @@
 | `public/basis/basis_transcoder.js` | 无调用的 KTX2 素材与解码器，当前场景统一读取 WebP |
 | `public/basis/basis_transcoder.wasm` | 无调用的 KTX2 素材与解码器，当前场景统一读取 WebP |
 | `public/basis/README.md` | 无调用的 KTX2 素材与解码器，当前场景统一读取 WebP |
-
-另外，整理前 `.tmp/` 已有约 2.5 GB 历史构建、预览与检查产物。这些均不进入 Git 和发布包。确认不再需要本机上游暂存、截图和 actionlint 工具后，可手动清理 `.tmp/`；需要复核此次整理时保留 `maintenance/reorganization.json`。新任务不再向 `.tmp/` 根部散写产物。
-
-旧空目录树与 Python 字节缓存也已归入同一待清理目录，不留在现役目录中。本次整理的脚本、迁移哈希清单和浏览器截图位于 `.tmp/maintenance/`，复核结束后也可手动清理。
-
-不要删除 `assets/`：其中是可重建现役素材所需的 Blender 文件、原始模型、贴图与 SVG。

@@ -44,9 +44,8 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const backup = path.join(stage, 'previous-dist');
   // Both absolute paths stay inside this workspace; keep the previous build for recovery.
   if (existsSync(destination)) renameSync(destination, backup);
-  try { cpSync(scene, destination, { recursive: true }); }
+  try { renameSync(scene, destination); }
   catch (error) {
-    if (existsSync(destination)) renameSync(destination, path.join(stage, 'incomplete-dist'));
     if (existsSync(backup)) renameSync(backup, destination);
     throw error;
   }

@@ -1,14 +1,16 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
-const output = path.join(root, '.tmp/checks/blog');
+const checks = path.join(root, '.tmp/checks');
+mkdirSync(checks, { recursive: true });
+const output = mkdtempSync(path.join(checks, 'blog-'));
 const manifest = JSON.parse(readFileSync(path.join(root, 'blog/migration-manifest.json'), 'utf8'));
 execFileSync('hugo', [
-  '--source', 'blog', '--destination', '../.tmp/checks/blog', '--noBuildLock',
+  '--source', 'blog', '--destination', output, '--noBuildLock',
 ], { cwd: root, stdio: 'pipe' });
 
 function checkPage(file) {
@@ -91,7 +93,11 @@ assert.doesNotMatch(contact, /echo-drift|withdong02@qq\.com|wechat\.jpg/);
 for (const game of ['spider-solitaire.html', 'minesweeper.html']) {
   const route = `blog-assets/contact/games/${game}`;
   assert.ok(contact.includes(`href="/${route}"`));
-  assert.match(readFileSync(path.join(output, route), 'utf8'), /href="\/contact\/"/);
+  const file = path.join(output, route);
+  const html = readFileSync(file, 'utf8');
+  assert.match(html, /href="\/contact\/"/);
+  assert.ok(html.includes(`src="${path.basename(game, '.html')}.js"`));
+  checkPage(file);
 }
 assert.ok(existsSync(path.join(output, 'blog-assets/contact/games/wechat.jpg')));
 for (const friend of ['https://5i1encee.top/', 'https://z221x.website/', 'https://javabetter.cn/', 'https://javaguide.cn/']) assert.ok(contact.includes(`href="${friend}"`));

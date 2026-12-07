@@ -35,5 +35,5 @@ __pycache__/
 # Downloaded landscape samples are only for local album preview.
 assets/photos/*（示例）/
 
-# Personal originals stay local while photo storage is undecided.
+# Keep personal originals local. CI uses the COS catalog.
 assets/photos/personal/
