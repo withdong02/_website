@@ -6,3 +6,45 @@ canvas {
 #canvas-container {
   touch-action: none;
 }
+
+#root {
+  --info-preview-scale: 0.6;
+  --info-preview-origin: 20px center;
+  --info-motion: 420ms cubic-bezier(0.22, 1, 0.36, 1);
+  --info-fade: 160ms;
+}
+
+:is(#canvas-container, .full-page-border) {
+  transform-origin: var(--info-preview-origin);
+  transition: scale var(--info-motion), border-radius var(--info-motion);
+}
+
+#root:has(> #info-button[aria-expanded="true"]) :is(#canvas-container, .full-page-border) {
+  scale: var(--info-preview-scale);
+  border-radius: 32px;
+}
+
+.zoom-slider-wrapper {
+  transition: opacity var(--info-fade) ease-out;
+}
+
+#root:has(> #info-button[aria-expanded="true"]) .zoom-slider-wrapper {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity var(--info-fade) ease-out, visibility 0s var(--info-fade);
+}
+
+@media (width < 764px) {
+  #root {
+    --info-preview-scale: 0.4;
+    --info-preview-origin: center 160px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #root {
+    --info-motion: 0s;
+    --info-fade: 0s;
+  }
+}

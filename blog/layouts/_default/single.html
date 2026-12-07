@@ -1,6 +1,5 @@
 {{ define "main" }}
-<article class="post">
-  <h1 class="post-title">{{ .Title }}</h1>
+<article class="post" aria-labelledby="page-title">
   <div class="post-meta">
     <span>{{ partial "icon.html" "calendar" }}<time datetime="{{ .Date.Format "2006-01-02T15:04:05Z07:00" }}">{{ .Date.Format .Site.Params.DateFormat }}</time></span>
     <span class="tags">{{ range .GetTerms "tags" }}<a href="{{ .RelPermalink }}">#{{ .LinkTitle }}</a>{{ end }}</span>

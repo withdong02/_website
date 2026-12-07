@@ -1,7 +1,6 @@
 {{ define "main" }}
 {{ partial "echo-drift.html" . }}
 <section class="archives">
-  <h1 class="list-title">{{ .Title }}</h1>
   {{ range (where .Site.RegularPages "Type" "posts").GroupByDate "2006" }}
   <section class="archive-year">
     <h2>{{ .Key }} <span class="archive-count">{{ len .Pages }}</span></h2>

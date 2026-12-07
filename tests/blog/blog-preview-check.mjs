@@ -20,7 +20,7 @@ function checkPage(file) {
   for (const [, reference] of references) {
     const url = new URL(reference, pageUrl);
     if (url.origin !== 'https://blog.withdong02.top') continue;
-    if (url.pathname === '/' && url.searchParams.get('resume') === 'blog') continue;
+    if (url.pathname === '/' && ['blog', 'contact'].includes(url.searchParams.get('resume'))) continue;
     const target = path.join(output, decodeURIComponent(url.pathname),
       url.pathname.endsWith('/') ? 'index.html' : '');
     assert.ok(existsSync(target), `Missing local target: ${reference} in ${file}`);
@@ -83,6 +83,18 @@ for (const route of ['tags', 'categories', 'archives']) {
   assert.match(overview, /class="echo-drift"/);
   assert.match(overview, /blog-assets\/js\/echo-drift/);
 }
+const contact = readFileSync(path.join(output, 'contact/index.html'), 'utf8');
+assert.match(contact, /href="\/\?resume=contact"/);
+assert.match(contact, /data-theme-instant/);
+assert.doesNotMatch(contact, /class="spine-nav"/);
+assert.doesNotMatch(contact, /echo-drift|withdong02@qq\.com|wechat\.jpg/);
+for (const game of ['spider-solitaire.html', 'minesweeper.html']) {
+  const route = `blog-assets/contact/games/${game}`;
+  assert.ok(contact.includes(`href="/${route}"`));
+  assert.match(readFileSync(path.join(output, route), 'utf8'), /href="\/contact\/"/);
+}
+assert.ok(existsSync(path.join(output, 'blog-assets/contact/games/wechat.jpg')));
+for (const friend of ['https://5i1encee.top/', 'https://z221x.website/', 'https://javabetter.cn/', 'https://javaguide.cn/']) assert.ok(contact.includes(`href="${friend}"`));
 const projectArticle = readFileSync(path.join(output, 'posts/recordshit-关键记录/index.html'), 'utf8');
 assert.equal([...projectArticle.matchAll(/<details\b/g)].length, 2, 'Both imported image folds must render');
 const article = readFileSync(path.join(output, 'posts/java序列化与反序列化/index.html'), 'utf8');

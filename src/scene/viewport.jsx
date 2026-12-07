@@ -92,7 +92,6 @@ const Experience = () => {
             position: "fixed",
             top: 0,
             left: 0,
-            transformOrigin: "center center",
           }}
           flat
           gl={async (props) => {

@@ -1,9 +1,39 @@
 import { useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
-import { useGLTF } from "@react-three/drei";
+import { Html, useGLTF } from "@react-three/drei";
 import { AnimateMesh } from "../../animation/animate-mesh.jsx";
 import { useTextureMaterial } from "../../materials/use-texture-material.jsx";
+import { useCameraStore } from "../../../stores/camera.js";
+import { useCurveProgressStore } from "../../../stores/curve-progress.js";
+import { useExperienceStore } from "../../../stores/experience.js";
+import { rememberScene, sceneLinkInView, sceneSeason } from "../../navigation.js";
 import WinterSnowfall from "./snowfall.jsx";
+import "./scene.css";
+
+const contactPage = "/contact/";
+
+function ContactLink({ node, remember }) {
+  const anchor = useRef();
+  const link = useRef();
+  const position = useMemo(() => {
+    node.geometry.computeBoundingBox();
+    return node.geometry.boundingBox.getCenter(node.position.clone()).applyMatrix4(node.matrix);
+  }, [node]);
+  const projected = useMemo(() => position.clone(), [position]);
+  useFrame(({ camera, size }) => {
+    if (!anchor.current || !link.current) return;
+    anchor.current.getWorldPosition(projected).project(camera);
+    const visible = sceneLinkInView(projected, size.width, size.height);
+    link.current.style.visibility = visible ? "visible" : "hidden";
+    link.current.tabIndex = visible ? 0 : -1;
+  });
+  return <group ref={anchor} position={position}><Html center zIndexRange={[10, 0]}>
+    <a ref={link} className="winter-contact-link" href={contactPage} tabIndex={-1} aria-label="Contact Me" title="Contact Me"
+      onPointerDown={event => { event.stopPropagation(); event.currentTarget.setPointerCapture(event.pointerId); }}
+      onPointerUp={event => event.stopPropagation()}
+      onClick={event => { event.stopPropagation(); remember(); }} />
+  </Html></group>;
+}
 
 const motions = {
   deer: { axis: "z", amplitude: .2, speed: 1.5 },
@@ -15,6 +45,8 @@ const motions = {
 };
 
 export default function WinterLetters(props) {
+  const inWinter = useCurveProgressStore(state => sceneSeason(state.scrollProgress) === "winter");
+  const interactive = useExperienceStore(state => state.isExperienceReady && !state.isInfoPanelOpen) && inWinter;
   const { nodes } = useGLTF("/models/winter-letters.glb");
   const atlas1 = useTextureMaterial("/textures/winter-snow-wall.webp");
   const atlas2 = useTextureMaterial("/textures/Scene_1_Winter_2.webp");
@@ -39,6 +71,7 @@ export default function WinterLetters(props) {
     return result;
   }, [nodes, paper, atlas1, atlas2, atlas4]);
   useEffect(() => () => Object.values(tinted).forEach(material => material.dispose()), [tinted]);
+  const remember = () => rememberScene(useCurveProgressStore.getState().scrollProgress, useCameraStore.getState().zoom);
   const atlases = { 1: atlas1, 2: atlas2, 3: atlas3, 4: atlas4, contact };
   const fires = useRef({});
   useFrame(({ clock }) => {
@@ -53,12 +86,18 @@ export default function WinterLetters(props) {
       const data = node.userData;
       const animation = motions[data.motion];
       const fire = data.motion?.startsWith("fire-");
+      const mailbox = node.name.startsWith("winter-mailbox-") || node.name === "winter-contact-label";
       const mesh = <mesh key={node.name} name={node.name} geometry={node.geometry}
+        onClick={interactive && mailbox ? event => {
+          if (event.delta > 5) return;
+          event.stopPropagation(); remember(); window.location.assign(contactPage);
+        } : undefined}
         ref={fire ? mesh => { fires.current[data.motion] = mesh; } : undefined}
         material={data.surface_gain ? data.atlas === 1 ? tinted.wall : tinted.ground : data.warm_wood ? tinted.cabin : data.atlas === "contact" ? contact : data.paper_tint ? tinted[data.paper_tint] : atlases[data.atlas]}
         position={animation ? undefined : node.position} rotation={node.rotation} scale={node.scale} />;
       return animation ? <AnimateMesh key={node.name} position={node.position} {...animation}>{mesh}</AnimateMesh> : mesh;
     })}
+    {interactive && <ContactLink node={nodes["winter-contact-label"]} remember={remember} />}
     <WinterSnowfall />
   </group>;
 }

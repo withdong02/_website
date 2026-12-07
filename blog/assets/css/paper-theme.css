@@ -61,3 +61,87 @@ body::before {
   z-index: 0;
   pointer-events: none;
 }
+
+html { scrollbar-gutter: stable; }
+.paper-page {
+  position: relative;
+  z-index: 1;
+  max-width: 1010px;
+  margin: 0 auto;
+  padding: 32px 24px 64px;
+}
+.paper-masthead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+.paper-brand {
+  color: var(--ink);
+  font: 28px/1.2 "Slime Box", sans-serif;
+  overflow-wrap: anywhere;
+  text-decoration: none;
+}
+.paper-header-actions { display: flex; flex: none; gap: 6px; }
+.paper-header-actions :is(.back-to-scene, .theme-toggle) {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink-soft);
+}
+.paper-header-actions :is(.back-to-scene, .theme-toggle):hover { color: var(--ink); transform: none; }
+.paper-masthead .theme-toggle { cursor: pointer; }
+.paper-masthead .theme-toggle .icon { width: 18px; height: 18px; }
+.paper-masthead .icon--sun,
+:root[data-theme="dark"] .paper-masthead .icon--moon { display: none; }
+:root[data-theme="dark"] .paper-masthead .icon--sun { display: block; }
+.paper-page-title { margin: 0 0 28px; font: 48px/1.2 "Slime Box", sans-serif; overflow-wrap: anywhere; }
+.paper-page .footer {
+  margin-top: 32px;
+  padding-top: 16px;
+  border-top: 0;
+  text-align: center;
+  font-size: 12px;
+  line-height: 24px;
+  color: var(--ink-soft);
+}
+.paper-page .footer span { margin-inline: 1px; white-space: nowrap; }
+.paper-page .footer a { color: inherit; text-decoration: underline; text-underline-offset: 4px; }
+.paper-page--full-height {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  padding-bottom: max(16px, env(safe-area-inset-bottom));
+}
+.paper-page--full-height > .footer { margin-top: auto; padding-top: 48px; }
+@media (max-width: 720px) {
+  .paper-page { padding-top: 24px; }
+  .paper-page-title { font-size: 40px; }
+}
+
+:root.theme-revealing *,
+:root.theme-revealing *::before,
+:root.theme-revealing *::after {
+  transition: none !important;
+}
+:root.theme-revealing::view-transition-group(root),
+:root.theme-revealing::view-transition-old(root) {
+  animation: none;
+}
+:root.theme-revealing::view-transition-old(root),
+:root.theme-revealing::view-transition-new(root) {
+  mix-blend-mode: normal;
+}
+:root.theme-revealing::view-transition-new(root) {
+  animation: theme-reveal 600ms ease-in-out both;
+}
+@keyframes theme-reveal {
+  from { clip-path: circle(0 at var(--theme-reveal-center)); }
+  to { clip-path: circle(var(--theme-reveal-radius) at var(--theme-reveal-center)); }
+}

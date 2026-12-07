@@ -7,6 +7,13 @@ export const blogPages = {
 export const startProgress = typeof window !== "undefined" && window.innerWidth < 764 ? 0.26 : 0.335;
 const storageKey = "paper-scene-return";
 
+export function sceneSeason(progress) {
+  if (progress < 0.235) return "winter";
+  if (progress < 0.49) return "spring";
+  if (progress < 0.74) return "summer";
+  return "autumn";
+}
+
 export function sceneLinkInView(point, width, height) {
   return point.z >= -1 && point.z <= 1 &&
     Math.abs(point.x) < 1 - 64 / width && Math.abs(point.y) < 1 - 64 / height;
@@ -22,7 +29,7 @@ export function parseSceneReturn(value) {
 
 export const sceneReturn = (() => {
   if (typeof window === "undefined") return null;
-  if (!["blog", "albums"].includes(new URLSearchParams(window.location.search).get("resume")) && !window.history.state?.blogReturn) return null;
+  if (!["blog", "albums", "contact"].includes(new URLSearchParams(window.location.search).get("resume")) && !window.history.state?.blogReturn) return null;
   try { return parseSceneReturn(window.sessionStorage.getItem(storageKey)); }
   catch { return null; }
 })();

@@ -1,14 +1,18 @@
 import React from "react";
 import "./info-panel.css";
 import { useExperienceStore } from "../stores/experience.js";
+import { useCurveProgressStore } from "../stores/curve-progress.js";
+import { sceneSeason } from "../scene/navigation.js";
 
 const InfoPanel = () => {
   const isInfoPanelOpen = useExperienceStore((state) => state.isInfoPanelOpen);
+  const season = useCurveProgressStore((state) => sceneSeason(state.scrollProgress));
 
   return (
     <section
       id="info-panel"
       className="info-panel"
+      data-season={season}
       aria-labelledby="info-title"
       inert={!isInfoPanelOpen}
     >

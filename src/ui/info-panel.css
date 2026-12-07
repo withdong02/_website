@@ -1,12 +1,23 @@
 .info-panel {
   position: fixed;
   inset: 0;
-  color: #173d55;
-  background-color: #f3edde;
-  background-image:
-    linear-gradient(rgb(243 237 222 / 72%), rgb(243 237 222 / 72%)),
-    url("../../blog/assets/images/paper.webp");
-  background-blend-mode: normal, multiply;
+  color: #fff;
+  background: #e6e9ec url("/images/white.webp") center / cover;
+}
+
+.info-panel[data-season="spring"] {
+  background-color: #92a081;
+  background-image: url("/images/green.webp");
+}
+
+.info-panel[data-season="summer"] {
+  background-color: #173d55;
+  background-image: url("/images/loading-summer.webp");
+}
+
+.info-panel[data-season="autumn"] {
+  background-color: #c18424;
+  background-image: url("/images/loading-autumn.webp");
 }
 
 .info-box {

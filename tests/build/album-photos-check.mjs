@@ -37,8 +37,11 @@ await plugin.buildStart.call({ emitFile: file => emitted.push(file) });
 assert.equal(emitted.length, 3);
 assert(emitted.every(file => file.fileName.startsWith('album-assets/') && file.source.length > 0));
 assert(emitted.some(file => file.fileName.endsWith('photoswipe-license.txt') && file.source.includes('The MIT License')));
-assert.match(plugin.transformIndexHtml('<!-- album-content -->', { path: '/albums/index.html' }), /data-photo-id/);
-assert.equal(plugin.transformIndexHtml('scene', { path: '/index.html' }), 'scene');
+const albumHtml = await plugin.transformIndexHtml('<!-- album-content --><!-- paper-footer -->', { path: '/albums/index.html' });
+assert.match(albumHtml, /data-photo-id/);
+assert.match(albumHtml, /<footer class="footer">\s*<span>&copy; \d{4} <a href="\/">withdong02<\/a>/);
+assert.match(albumHtml, /https:\/\/icp\.gov\.moe\/\?keyword=20260501/);
+assert.equal(await plugin.transformIndexHtml('scene', { path: '/index.html' }), 'scene');
 assert.equal(plugin.resolveId('virtual:album-photos'), '\0virtual:album-photos');
 const scenePhotos = JSON.parse(plugin.load('\0virtual:album-photos').replace('export default ', ''));
 assert.deepEqual(scenePhotos.map(photo => photo.id), result.groups[0].photos.map(photo => photo.id), 'Scene and album use the same personal-photo IDs, excluding old samples');
@@ -54,7 +57,7 @@ remotePlugin.configResolved({ root: stage, command: 'build' });
 const remoteFiles = [];
 await remotePlugin.buildStart.call({ emitFile: file => remoteFiles.push(file) });
 assert.deepEqual(remoteFiles.map(file => file.fileName), ['album-assets/photoswipe-license.txt']);
-assert.match(remotePlugin.transformIndexHtml('<!-- album-content -->', {path:'/albums/'}), /https:\/\/images.example.test\/album-assets\//);
+assert.match(await remotePlugin.transformIndexHtml('<!-- album-content -->', {path:'/albums/'}), /https:\/\/images.example.test\/album-assets\//);
 assert.equal(JSON.parse(remotePlugin.load('\0virtual:album-photos').replace('export default ', ''))[0].thumb, remote.groups[0].photos[0].thumb);
 const curatedPhotos = Array.from({ length: 6 }, (_, index) => ({
   ...catalog.photos[0], id: String(index).padStart(16, '0'),
@@ -64,7 +67,7 @@ await writeFile(catalogFile, JSON.stringify({ ...catalog, photos: curatedPhotos,
 await remotePlugin.buildStart.call({ emitFile() {} });
 const curatedScene = JSON.parse(remotePlugin.load('\0virtual:album-photos').replace('export default ', ''));
 assert.deepEqual(curatedScene.map(photo => photo.id), autumn, 'Autumn takes the selected slots in order');
-const curatedAlbum = remotePlugin.transformIndexHtml('<!-- album-content -->', { path: '/albums/' });
+const curatedAlbum = await remotePlugin.transformIndexHtml('<!-- album-content -->', { path: '/albums/' });
 assert.deepEqual([...curatedAlbum.matchAll(/data-photo-id="([^"]+)"/g)].map(match => match[1]),
   curatedPhotos.map(photo => photo.id), 'The album keeps all photos in catalog order');
 const jpg = {...catalog, photos:[{...catalog.photos[0], thumb:'照片 1.jpg', view:'照片 1.jpg'}]};

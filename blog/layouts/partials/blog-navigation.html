@@ -1,0 +1,7 @@
+{{ $cur := .RelPermalink }}
+<nav class="spine-nav" aria-label="Blog navigation" lang="en">
+  {{ range .Site.Menus.main }}
+    {{ $active := and (not .Params.external) (or (and $.IsHome (eq .Identifier "posts")) (hasPrefix $cur (.URL | relLangURL))) }}
+    <a class="spine-link{{ if $active }} is-active{{ end }}" href="{{ .URL }}"{{ if .Params.external }} target="_blank" rel="noopener"{{ end }}>{{ .Name }}{{ if .Params.external }}{{ partial "icon.html" "external" }}{{ end }}</a>
+  {{ end }}
+</nav>

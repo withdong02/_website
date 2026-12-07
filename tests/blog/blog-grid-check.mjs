@@ -110,3 +110,42 @@ for (const denied of [false, true]) {
   button.fire('click'); assert.equal(theme,'dark');
   if(!denied) assert.equal(saved,'dark');
 }
+
+let theme, updateTheme, finishTransition;
+const classes = new Set();
+const properties = new Map();
+const themeButton = events({
+  setAttribute() {},
+  hasAttribute: () => false,
+  getBoundingClientRect: () => ({ left: 80, top: 120, width: 40, height: 40 }),
+});
+vm.runInNewContext(themeScript, {
+  document: {
+    querySelector: () => themeButton,
+    documentElement: {
+      getAttribute: () => theme,
+      setAttribute: (_, value) => { theme = value; },
+      removeAttribute: () => { theme = null; },
+      style: { setProperty: (name, value) => properties.set(name, value) },
+      classList: { add: (name) => classes.add(name), remove: (name) => classes.delete(name) },
+    },
+    startViewTransition(update) {
+      updateTheme = update;
+      return { finished: new Promise((resolve) => { finishTransition = resolve; }) };
+    },
+  },
+  window: { innerWidth: 400, innerHeight: 540, matchMedia: () => ({ matches: false }) },
+  localStorage: { setItem() {} },
+});
+const switching = themeButton.fire('click');
+assert.equal(theme, undefined, 'The old theme must stay visible until the browser captures it');
+assert.equal(properties.get('--theme-reveal-center'), '100px 140px');
+assert.equal(properties.get('--theme-reveal-radius'), '500px');
+assert.ok(classes.has('theme-revealing'));
+updateTheme();
+assert.equal(theme, 'dark');
+await themeButton.fire('click');
+assert.equal(theme, 'dark', 'A second click must not interrupt the current reveal');
+finishTransition();
+await switching;
+assert.ok(!classes.has('theme-revealing'));

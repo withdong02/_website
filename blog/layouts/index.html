@@ -1,6 +1,5 @@
 {{ define "main" }}
-<section class="posts" aria-labelledby="latest-posts">
-  <h1 class="list-title" id="latest-posts">Articles</h1>
+<section class="posts" aria-labelledby="page-title">
   {{ $pager := .Paginate (where .Site.RegularPages "Type" "posts") }}
   {{ if eq $pager.PageNumber 1 }}{{ partial "echo-drift.html" . }}{{ end }}
   <div class="card-grid" id="articles">

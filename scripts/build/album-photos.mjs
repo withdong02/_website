@@ -85,7 +85,7 @@ export async function buildAlbumPhotos(source, cache) {
 
 export function albumMarkup(groups) {
   if (!groups.length) return '<section class="empty-state" aria-labelledby="empty-title"><span class="empty-frame" aria-hidden="true"></span><h2 id="empty-title">暂无照片</h2></section>';
-  return `<p class="album-loading" role="status" aria-live="polite" lang="en">Loading photos…</p><noscript><style>.photo-grid[aria-busy="true"]{display:flex}.album-loading{display:none}body .site-header,body .page-heading,body .skip-link{visibility:visible}</style></noscript><div class="photo-grid" aria-label="照片总览" aria-busy="true">${groups.flatMap(group => group.photos).map(photo => `<a class="photo" id="photo-${photo.id}" href="${photo.view}"${photo.original ? ` data-original="${photo.original}"` : ''} style="--photo-ratio:${photo.width / photo.height}" data-pswp-width="${photo.width}" data-pswp-height="${photo.height}" data-photo-id="${photo.id}" aria-label="查看 ${escape(photo.title)}"><img src="${photo.thumb}" width="${photo.width}" height="${photo.height}" alt="${escape(photo.title)}" loading="eager" decoding="async"></a>`).join('')}</div>`;
+  return `<p class="album-loading" role="status" aria-live="polite" lang="en">Loading photos…</p><noscript><style>.photo-grid[aria-busy="true"]{display:flex}.album-loading{display:none}body:has(.album-loading) :is(.paper-masthead,.paper-page-title,.skip-link,.footer){visibility:visible}</style></noscript><div class="photo-grid" aria-label="照片总览" aria-busy="true">${groups.flatMap(group => group.photos).map(photo => `<a class="photo" id="photo-${photo.id}" href="${photo.view}"${photo.original ? ` data-original="${photo.original}"` : ''} style="--photo-ratio:${photo.width / photo.height}" data-pswp-width="${photo.width}" data-pswp-height="${photo.height}" data-photo-id="${photo.id}" aria-label="查看 ${escape(photo.title)}"><img src="${photo.thumb}" width="${photo.width}" height="${photo.height}" alt="${escape(photo.title)}" loading="eager" decoding="async"></a>`).join('')}</div>`;
 }
 
 export function albumPhotosPlugin() {
@@ -109,8 +109,13 @@ export function albumPhotosPlugin() {
       if (command === 'build') this.emitFile({ type: 'asset', fileName: 'album-assets/photoswipe-license.txt',
         source: await readFile(new URL('../LICENSE', import.meta.resolve('photoswipe'))) });
     },
-    transformIndexHtml(html, context) {
-      return context.path === '/albums/index.html' || context.path === '/albums/' ? html.replace('<!-- album-content -->', albumMarkup(album.groups)) : html;
+    async transformIndexHtml(html, context) {
+      if (context.path !== '/albums/index.html' && context.path !== '/albums/') return html;
+      const footer = (await readFile(new URL('../../blog/layouts/partials/footer.html', import.meta.url), 'utf8'))
+        .replace('{{ now.Year }}', String(new Date().getFullYear()))
+        .replace('{{ .Site.Home.RelPermalink }}', '/')
+        .replace('{{ .Site.Title }}', 'withdong02');
+      return html.replace('<!-- album-content -->', albumMarkup(album.groups)).replace('<!-- paper-footer -->', footer.trim());
     },
     configureServer(server) {
       server.middlewares.use((request, response, next) => {
