@@ -97,6 +97,8 @@ const Experience = () => {
           gl={async (props) => {
             const renderer = new WebGPURenderer({
               ...props,
+              // High-density pixels keep paper edges sharp without a 4× MSAA buffer.
+              antialias: window.devicePixelRatio < 1.5,
               logarithmicDepthBuffer: true,
             });
             await renderer.init();

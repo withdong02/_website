@@ -15,6 +15,7 @@ const contactPage = "/contact/";
 function ContactLink({ node, remember }) {
   const anchor = useRef();
   const link = useRef();
+  const wasVisible = useRef(null);
   const position = useMemo(() => {
     node.geometry.computeBoundingBox();
     return node.geometry.boundingBox.getCenter(node.position.clone()).applyMatrix4(node.matrix);
@@ -24,6 +25,8 @@ function ContactLink({ node, remember }) {
     if (!anchor.current || !link.current) return;
     anchor.current.getWorldPosition(projected).project(camera);
     const visible = sceneLinkInView(projected, size.width, size.height);
+    if (visible === wasVisible.current) return;
+    wasVisible.current = visible;
     link.current.style.visibility = visible ? "visible" : "hidden";
     link.current.tabIndex = visible ? 0 : -1;
   });

@@ -30,7 +30,7 @@ const CustomCamera = () => {
     }
   }, [zoom]);
 
-  useFrame(() => {
+  useFrame((_, delta) => {
     if (isInfoPanelOpen) return;
     const scrollProgressPosition =
       useCurveProgressStore.getState().scrollProgress;
@@ -63,16 +63,18 @@ const CustomCamera = () => {
 
     const isMobile = useResponsiveStore.getState().isMobile;
 
-    currentPointer.current.lerp(isMobile ? { x: 0, y: 0 } : pointer, 0.1);
+    currentPointer.current.lerp(isMobile ? { x: 0, y: 0 } : pointer, 1 - Math.exp(-24 * delta));
+    const parallaxX = currentPointer.current.x * 0.1;
+    const parallaxY = currentPointer.current.y * 0.1;
 
     cameraRef.current.position.set(
-      isMobile ? 0.3 : currentPointer.current.x * 0.1,
-      isMobile ? 0 : currentPointer.current.y * 0.1,
+      isMobile ? 0.3 : parallaxX,
+      isMobile ? 0 : parallaxY,
       0,
     );
     cameraRef.current.rotation.set(
-      isMobile ? 0 : -currentPointer.current.y * 0.1,
-      isMobile ? +Math.PI : -currentPointer.current.x * 0.1 + Math.PI,
+      isMobile ? 0 : -parallaxY,
+      isMobile ? Math.PI : Math.PI - parallaxX,
       0,
     );
 

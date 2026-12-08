@@ -10,6 +10,7 @@ import { blogPages, rememberScene, sceneLinkInView } from "../../navigation.js";
 import "./scene.css";
 
 function SceneBlogLink({ slug, position, remember }) {
+  const label = slug[0].toUpperCase() + slug.slice(1);
   const group = useRef();
   const link = useRef();
   const point = useMemo(() => position.clone(), [position]);
@@ -32,7 +33,7 @@ function SceneBlogLink({ slug, position, remember }) {
       }}
       onPointerUp={event => event.stopPropagation()}
       onClick={event => { event.stopPropagation(); remember(); }}
-      aria-label={`Open ${slug[0].toUpperCase() + slug.slice(1)}`} title={`Open ${slug}`} />
+      aria-label={label} title={label} />
   </Html></group>;
 }
 
