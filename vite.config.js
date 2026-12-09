@@ -9,7 +9,7 @@ export default defineConfig({
   // Preview serves the Hugo pages already merged into dist.
   preview: { proxy: {} },
   server: {
-    proxy: Object.fromEntries(['/posts', '/tags', '/categories', '/archives', '/contact', '/blog-assets'].map(route =>
+    proxy: Object.fromEntries(['/posts', '/tags', '/categories', '/archives', '/search', '/contact', '/blog-assets'].map(route =>
       [route, { target: 'http://127.0.0.1:1313', changeOrigin: false }])),
   },
 })

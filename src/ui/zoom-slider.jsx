@@ -7,13 +7,15 @@ const ZoomSlider = () => {
   const setZoom = useCameraStore((state) => state.setZoom);
   const zoom = useCameraStore((state) => state.zoom);
 
-  const handleChange = (e) => {
-    setZoom(parseFloat(e.target.value));
+  const adjustZoom = direction => {
+    const next = Math.round((zoom + direction * 0.1) * 100) / 100;
+    setZoom(Math.max(minZoom, Math.min(maxZoom, next)));
   };
 
   return (
     <div className="zoom-slider-wrapper">
-      <div className="zoom-icon">
+      <button className="zoom-icon" type="button" aria-label="Zoom out"
+        disabled={zoom <= minZoom} onClick={() => adjustZoom(-1)}>
         <svg
           xmlns="http://www.w3.org/2000/svg"
           fill="none"
@@ -21,22 +23,25 @@ const ZoomSlider = () => {
           strokeWidth="1.5"
           stroke="currentColor"
           className="size-6"
+          aria-hidden="true"
         >
           <path strokeLinecap="round" strokeLinejoin="round" d="M5 12h14" />
         </svg>
-      </div>
+      </button>
 
       <input
         type="range"
         className="zoom-slider"
+        aria-label="Scene zoom"
         min={minZoom}
         max={maxZoom}
         step={0.01}
         value={zoom}
-        onChange={handleChange}
+        onChange={event => setZoom(event.currentTarget.valueAsNumber)}
       />
 
-      <div className="zoom-icon">
+      <button className="zoom-icon" type="button" aria-label="Zoom in"
+        disabled={zoom >= maxZoom} onClick={() => adjustZoom(1)}>
         <svg
           xmlns="http://www.w3.org/2000/svg"
           fill="none"
@@ -44,6 +49,7 @@ const ZoomSlider = () => {
           strokeWidth={1.5}
           stroke="currentColor"
           className="size-6"
+          aria-hidden="true"
         >
           <path
             strokeLinecap="round"
@@ -51,7 +57,7 @@ const ZoomSlider = () => {
             d="M12 4.5v15m7.5-7.5h-15"
           />
         </svg>
-      </div>
+      </button>
     </div>
   );
 };

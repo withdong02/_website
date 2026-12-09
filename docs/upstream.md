@@ -81,7 +81,7 @@
 
 运行代码按 `src/ui/`、`src/scene/`、`src/stores/` 划分；四季场景各自归入 seasons，四季男孩与共用纸片组件放 characters。构建、美术、部署工具及检查按职责分组。专题文档集中于 docs，根 README 提供目录和命令入口，AGENTS 只保留开发边界。
 
-原 Blender 文件归入 `assets/blender/`，12 个仅供加工使用的资源移出发布目录，原始字节未变；仍被场景共用的原模型和图集继续共用 public 中的一份。29 个无调用的组件、旧实验模型、图标、中间图集及 KTX2 素材/解码器已退出源码和发布目录，暂存在 `.tmp/cleanup-2026-11-21/` 等待按规则手动删除，清单见 [cleanup.md](./cleanup.md)。7 段不执行的旧人物 JSX 注释一并移除，原模型节点、几何和动画契约检查保留。
+原 Blender 文件归入 `assets/blender/`，12 个仅供加工使用的资源移出发布目录，原始字节未变；仍被场景共用的原模型和图集继续共用 public 中的一份。29 个无调用的组件、旧实验模型、图标、中间图集及 KTX2 素材和解码器已退出源码和发布目录。7 段不执行的旧人物 JSX 注释一并移除，原模型节点、几何和动画契约检查保留。
 
 `public/` 从 91 文件、71.78 MiB 减为 55 文件、21.11 MiB，完整静态包为 191 文件；其中旧 favicon SVG 占 27.42 MiB。旧目录未进入发布包，新增临时输出按 builds、checks、preview、cache、assets、deploy 分类，不再散落在临时根目录。新包主 JavaScript 为 1848.88 kB，gzip 532.77 kB，默认体积提醒仍存在。
 
@@ -91,11 +91,11 @@
 
 ## 当前发布与验收（2026-11-21）
 
-已核对现役源码 `fa1faad4201d95dd1678ad63b029c1b42af15bba`，自动发布 [44874773715](https://github.com/withdong02/_website/actions/runs/44874773715) 成功；13 项站点检查、4 项 Linux 部署测试、lint、统一构建、文件哈希及公网探针通过。生产 `current` 指向该提交与运行对应的版本，首页和 `/posts/` 返回 200。用户已确认首页与博客按当前范围基本完成；阶段与后续事项统一见 `docs/migration.md`。
+当时核对的源码为 `fa1faad4201d95dd1678ad63b029c1b42af15bba`，自动发布 [44874773715](https://github.com/withdong02/_website/actions/runs/44874773715) 成功。13 项站点检查、4 项 Linux 部署测试、lint、统一构建、文件哈希及公网探针通过。生产 `current` 当时指向该版本，首页和 `/posts/` 返回 200。
 
 返回优化的静态包记录为 `.tmp/scene-return-direct.json` 与 `.tmp/scene-return-fallback.json`：跨栏目及正文刷新后命中 BFCache，保留同一场景文档、位置和 1.01 缩放，模型请求数维持 12；模拟历史条目丢失时仅出现简短提示，未出现完整开场，390px 无横向溢出。公网也观察到直接恢复与缓存未保留时的恢复两种路径。真实手机、低性能设备与完整冷启动/失败恢复仍待验收；既有 Vite 主包体积提醒保留。
 
-首次人工上线源码为 `df66add`，随后用户授权每次推送 `main` 自动构建并发布 `https://blog.withdong02.top/`；自动发布首次成功为 `f59dedc`，Actions 运行 `44489597191`。回声 favicon 两份字节相同。生产 Hugo baseURL 已设置为该域名，production 不输出预览 noindex。发布与回滚事实见 `README.md`，后续功能缺口见 `docs/migration.md`。以下各日期的“未发布”“待接通”均为当时记录；当前树木横幅已改为 14 秒停留、1.5 秒叠换的一轮 62 秒，并跨栏目延续进度。
+首次人工上线源码为 `df66add`，随后用户授权每次推送 `main` 自动构建并发布 `https://blog.withdong02.top/`；自动发布首次成功为 `f59dedc`，Actions 运行 `44489597191`。回声 favicon 两份字节相同。生产 Hugo baseURL 已设置为该域名，production 不输出预览 noindex。发布与回滚见 `docs/deployment.md`。以下各日期的“未发布”“待接通”均为当时记录；当前树木横幅已改为 14 秒停留、1.5 秒叠换的一轮 62 秒，并跨栏目延续进度。
 
 ## 一棵树的四季接入（2026-11-18）
 

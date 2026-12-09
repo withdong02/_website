@@ -1,0 +1,11 @@
+{{ define "main" }}
+<section class="paper-search">
+  <input id="paper-search-query" type="search" aria-label="Search articles" placeholder="Title, tag or keyword" disabled>
+  <p class="paper-search-status" role="status"></p>
+  <button class="paper-search-retry" type="button" hidden>Retry</button>
+  <ul class="paper-search-results"></ul>
+  <noscript><p>Enable JavaScript to search, or <a href="/posts/">browse articles</a>.</p></noscript>
+</section>
+{{ $search := resources.Get "js/search.js" | resources.Copy "blog-assets/js/search.js" | minify | fingerprint }}
+<script src="{{ $search.RelPermalink }}" integrity="{{ $search.Data.Integrity }}" defer></script>
+{{ end }}

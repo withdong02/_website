@@ -56,4 +56,4 @@ python -m http.server 5175 --bind 127.0.0.1 --directory dist
 
 推送 `main` 后由 GitHub Actions 构建并发布到 Nginx。[发布与回滚](./docs/deployment.md)
 
-[设计](./docs/design.md) · [素材](./docs/assets.md) · [迁移进度](./docs/migration.md) · [开发约定](./AGENTS.md)
+[设计](./docs/design.md) · [素材](./docs/assets.md) · [开发约定](./AGENTS.md)

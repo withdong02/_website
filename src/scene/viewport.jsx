@@ -15,6 +15,8 @@ import { bindSceneZoom } from "./camera/scene-zoom.js";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
+const internalScroll = window.matchMedia("(pointer: coarse)").matches;
+
 const Experience = () => {
   const setScrollProgress = useCurveProgressStore(
     (state) => state.setScrollProgress,
@@ -75,7 +77,8 @@ const Experience = () => {
     <>
       <ReactLenis
         ref={setLenis}
-        root
+        root={!internalScroll}
+        className={internalScroll ? "scene-scroller" : undefined}
         options={{
           autoRaf: false,
           infinite: true,
@@ -92,6 +95,7 @@ const Experience = () => {
             position: "fixed",
             top: 0,
             left: 0,
+            height: internalScroll ? "100svh" : "100%",
           }}
           flat
           gl={async (props) => {
@@ -108,10 +112,7 @@ const Experience = () => {
           <Scene />
           <color attach="background" args={["#111111"]} />
         </Canvas>
-        <div
-          style={{ height: "1000vh", width: "100%", pointerEvents: "none" }}
-          id="dummy-scroll-div"
-        ></div>
+        <div className="scene-scroll-range" aria-hidden="true" />
       </ReactLenis>
     </>
   );

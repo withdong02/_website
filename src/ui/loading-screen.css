@@ -133,8 +133,7 @@
   color: rgb(230, 230, 230);
 }
 
-.enter-button,
-.direct-blog {
+.enter-button {
   font-family: "Slime Box", sans-serif;
   outline: none;
   border: 3px dashed transparent;
@@ -144,9 +143,7 @@
 }
 
 .enter-button:hover,
-.enter-button:focus-visible,
-.direct-blog:hover,
-.direct-blog:focus-visible {
+.enter-button:focus-visible {
   cursor: pointer;
   border-color: white;
 }

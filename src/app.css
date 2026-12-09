@@ -24,6 +24,20 @@ canvas {
   border-radius: 32px;
 }
 
+html:has(.scene-scroller) { overflow: hidden; }
+
+.scene-scroller {
+  position: fixed;
+  inset: 0 0 auto;
+  height: 100svh;
+  overflow-y: auto;
+  overscroll-behavior: none;
+  scrollbar-width: none;
+}
+
+.scene-scroll-range { height: 1000vh; pointer-events: none; }
+.scene-scroller .scene-scroll-range { height: 1000svh; }
+
 .zoom-slider-wrapper {
   transition: opacity var(--info-fade) ease-out;
 }

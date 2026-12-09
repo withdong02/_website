@@ -6,7 +6,7 @@
 <body>
   <canvas id="starfield-canvas" aria-hidden="true"></canvas>
   <a class="skip-link" href="#main">Skip to content</a>
-  <div class="paper-page{{ if eq .Layout "contact" }} paper-page--full-height{{ end }}">
+  <div class="paper-page{{ if in (slice "contact" "search") .Layout }} paper-page--full-height{{ end }}">
     {{ partial "sidebar.html" . }}
     <div class="page-col">
       <h1 class="paper-page-title" id="page-title">{{ if .IsHome }}Articles{{ else }}{{ .Title }}{{ end }}</h1>

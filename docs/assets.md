@@ -12,11 +12,9 @@
 
 2026-11-25 初次接入：按用户要求直接使用 `website-albums-1356670526.cos.ap-nanjing.myqcloud.com` 根目录已有的 8 张 JPG；不要求上传 WebP，不启用在线图片处理。`assets/photos/catalog.json` 保存稳定 ID、文件名、尺寸与 HTTPS 基址，thumb/view 指向同一 JPG，访问时编码中文文件名。相册与秋季组件共用清单；CI 构建仅读取清单，不依赖原件或下载图片，不复制远程照片到 dist。只有照片使用 COS；模型、字体、纸纹等随既有静态构建发布。
 
-实测 8 张 JPG 均返回 200，字节及尺寸与本机原件一致，无 EXIF；生产域名与 `http://127.0.0.1:5175` 的 GET 跨域已生效。浏览器确认相册 8 张远程 JPG、大图、秋季墙加载与往返；HEAD 未返回跨域头，不影响当前图片 GET 加载。新增照片时上传 JPG，并在 catalog 中补充文件名、尺寸和唯一 ID，原件本地保留；移动已有文件需同步清单。尚未提交、上线或真机验收。
+初次接入时，8 张 JPG 均返回 200，字节及尺寸与本机原件一致，无 EXIF。浏览器检查了当时的相册 JPG、大图、秋季墙加载与往返。新增照片时上传 JPG，并在 catalog 中补充文件名、尺寸和唯一 ID，原件本地保留；移动已有文件需同步清单。
 
 以下为本地处理与早期 WebP 上传准备记录，WebP 上传方案已放弃，无需使用上传包。
-
-2026-11-22 用户授权下载网络照片预览：`assets/photos/` 放入 Pexels 风景照片 9 张，分为“山湖（示例）”“森林（示例）”“海岸（示例）”，各 3 张。均为网站提供的 2400px 宽下载版本，合计约 7.52 MiB，不声称全分辨率原片或用户摄影。来源页面、作者、许可、下载地址、尺寸及 SHA-256 记录在 `docs/album-samples.json`；许可为 [Pexels License](https://www.pexels.com/license/)。三个示例目录由 `.gitignore` 排除，只用于当时的本机预览；2026-11-24 已退出构建输入，文件保留，未提交或发布。
 
 2026-11-24 的本地方案从 `assets/photos/personal/` 读取相册原件，最初接入 8 张 JPG。现在只有远程清单缺失时才走此构建路径。该路径按目录、文件名自然排序，支持 JPG/JPEG、PNG、WebP、AVIF，损坏文件会使构建失败并指出文件。原件保留原名，Git 忽略本机原件目录。
 
@@ -62,7 +60,7 @@ Articles 第一页及 Tags、Categories、Archives 总览的导航下方使用�
 
 ## 场景资源重建与检查说明
 
-统一构建在新目录暂存 Vite/Hugo，校验合并结果后将站点目录移为 `dist/`，并保留上次输出备份。历史构建与检查产物的处置见 [清理清单](./cleanup.md)。
+统一构建在新目录暂存 Vite/Hugo，校验合并结果后将站点目录移为 `dist/`，并保留上次输出备份。
 
 角色各阶段检查已合并到 `tests/scene/character-integrity-check.mjs`，统一验证四季六版角色的几何、面部遮挡、动作枢轴、眨眼和原素材保留。其余检查各自保护独立的资源或场景约束，不参与网页打包。第三方静态文件、美术源文件和本地临时目录不纳入 ESLint；新源码和检查脚本仍完整检查。
 
@@ -136,4 +134,4 @@ Vite 的主包体积提醒针对单个精简后的 JavaScript 文件，按 gzip 
 & 'D:\Blender Foundation\Blender 5.2\blender.exe' --background --factory-startup --disable-autoexec --python-exit-code 1 --python scripts/assets/build-winter-letters.py
 ```
 
-生成独立 `public/models/winter-letters.glb`、`public/textures/winter-contact-label.webp` 与 `public/textures/winter-snow-wall.webp`，保留原冬季模型和图集作为重建输入。新组件 `src/scene/seasons/winter/scene.jsx` 复用原纸纹并保留环境动画枢轴，暖化小屋，邮筒放到最低台阶，标牌为 `contact me`。雪白背板由脚本按连续世界空间纸纹与实际遮挡重新烘焙，并检查接缝两侧颜色；过时中间图集已退出发布目录，验证记录见 `docs/design.md`。联系页已接入本地预览，留言仍待实现。
+生成独立 `public/models/winter-letters.glb`、`public/textures/winter-contact-label.webp` 与 `public/textures/winter-snow-wall.webp`，保留原冬季模型和图集作为重建输入。组件 `src/scene/seasons/winter/scene.jsx` 复用原纸纹并保留环境动画枢轴，暖化小屋，邮筒放到最低台阶，标牌为 `contact me`，通往 `/contact/`。雪白背板由脚本按连续世界空间纸纹与实际遮挡重新烘焙，并检查接缝两侧颜色。过时中间图集已退出发布目录，验证记录见 `docs/design.md`。

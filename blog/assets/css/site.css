@@ -94,6 +94,24 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
 .archive-list a { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .archive-list time { color: var(--ink-soft); font-size: 14px; white-space: nowrap; }
 
+.paper-search input {
+  width: 100%;
+  min-height: 48px;
+  padding: 8px 16px;
+  border: 1px solid var(--ink-soft);
+  border-radius: 14px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+}
+.paper-search input::placeholder { color: var(--ink-soft); }
+.paper-search input:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
+.paper-search-status { margin: 12px 0; color: var(--ink-soft); }
+.paper-search-results { list-style: none; margin: 0; padding: 0; }
+.paper-search-results li { padding: 16px 0; border-bottom: 1px dashed var(--dash); overflow-wrap: anywhere; }
+.paper-search-results a { font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.paper-search-results p { margin: 4px 0 0; color: var(--summary); }
+
 @media (max-width: 720px) {
   .spine-link { font-size: clamp(16px, 4.4vw, 22px); }
   .post, .archives { padding: 24px 18px; margin-inline: -8px; }

@@ -1,0 +1,10 @@
+{{- $posts := slice -}}
+{{- range .RegularPages -}}
+  {{- $posts = $posts | append (dict
+    "title" .Title
+    "url" .RelPermalink
+    "summary" (.Summary | plainify | htmlUnescape | truncate 100)
+    "text" (delimit (slice .Title (delimit (.Params.tags | default slice) " ") (delimit (.Params.categories | default slice) " ") (.Plain | htmlUnescape)) " ")
+  ) -}}
+{{- end -}}
+{{- $posts | jsonify -}}

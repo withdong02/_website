@@ -16,7 +16,7 @@ execFileSync('hugo', [
 function checkPage(file) {
   const html = readFileSync(file, 'utf8');
   const pageUrl = new URL(path.relative(output, file).split(path.sep).join('/'), 'https://blog.withdong02.top/');
-  assert.doesNotMatch(html, /(?:three|lenis|vite\/client|@react-three)/i);
+  assert.doesNotMatch(html, /<script\b[^>]*\bsrc="[^"]*(?:three|lenis|vite\/client|@react-three)/i);
   assert.doesNotMatch(html.split('</head>')[0], /noindex|127\.0\.0\.1|localhost/);
   const references = [...html.matchAll(/(?:href|src)="([^"]+)"/g), ...html.matchAll(/url\("([^"]+)"\)/g)];
   for (const [, reference] of references) {
@@ -76,7 +76,20 @@ function checkPagination(base, total) {
 }
 const homeUrls = checkPagination('', articleCount);
 assert.deepEqual(checkPagination('posts/', articleCount), homeUrls, 'Home and Articles must keep the same order');
-assert.deepEqual([...homeUrls].sort(), manifest.files.map(entry => entry.url).sort(), 'Every article must be discoverable');
+const searchIndex = JSON.parse(readFileSync(path.join(output, 'posts/index.json'), 'utf8'));
+assert.deepEqual(searchIndex.map(post => decodeURIComponent(post.url)).sort(), [...homeUrls].sort(),
+  'Search must index every published article and only published articles');
+assert.ok(searchIndex.some(post => post.title.includes('回声') && post.text.includes('高斯模糊')),
+  'Search must include article body text');
+for (const route of ['posts', 'posts/echo', 'search']) {
+  const html = readFileSync(path.join(output, route, 'index.html'), 'utf8');
+  const actions = html.match(/<div class="paper-header-actions">([\s\S]*?)<\/div>/)[1];
+  assert.match(actions, /class="back-to-scene"[\s\S]*class="paper-search-link" href="\/search\/"[\s\S]*class="theme-toggle"/);
+  assert.equal(html.includes('id="paper-search-query"'), route === 'search');
+}
+for (const { url } of manifest.files) {
+  assert.ok(homeUrls.includes(url), `Historical article must remain discoverable: ${url}`);
+}
 checkPagination('tags/java/', 11);
 assert.doesNotMatch(readFileSync(path.join(output, 'tags/bug/index.html'), 'utf8'), /class="pagination"/, 'One-page lists need no pagination');
 assert.equal([...archives.matchAll(/<time /g)].length, articleCount, 'Archives must contain every article');

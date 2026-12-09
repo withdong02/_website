@@ -84,7 +84,7 @@ html { scrollbar-gutter: stable; }
   text-decoration: none;
 }
 .paper-header-actions { display: flex; flex: none; gap: 6px; }
-.paper-header-actions :is(.back-to-scene, .theme-toggle) {
+.paper-header-actions :is(.back-to-scene, .paper-search-link, .theme-toggle) {
   display: grid;
   place-items: center;
   width: 44px;
@@ -95,7 +95,8 @@ html { scrollbar-gutter: stable; }
   background: none;
   color: var(--ink-soft);
 }
-.paper-header-actions :is(.back-to-scene, .theme-toggle):hover { color: var(--ink); transform: none; }
+.paper-header-actions :is(.back-to-scene, .paper-search-link, .theme-toggle):hover,
+.paper-header-actions .paper-search-link[aria-current="page"] { color: var(--ink); transform: none; }
 .paper-masthead .theme-toggle { cursor: pointer; }
 .paper-masthead .theme-toggle .icon { width: 18px; height: 18px; }
 .paper-masthead .icon--sun,
