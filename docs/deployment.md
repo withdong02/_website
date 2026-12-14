@@ -20,7 +20,7 @@
 
 GitHub Secrets 为 `DEPLOY_SSH_KEY` 与固定主机身份的 `DEPLOY_KNOWN_HOSTS`。新密钥在 `ubuntu` 上被强制限制为 `/usr/bin/python3 /usr/local/libexec/papercraft-deploy.py receive`，仅支持读取现役 `manifest` 与接收发布；不能执行任意 shell、申请 PTY 或转发端口。发布不需要 root、重载 Nginx或启动常驻应用。服务器脚本由 root 管理，工作区源码为 `scripts/deploy/deploy-site.py`；修改接收协议或脚本时须先通过运维入口同步安装，普通静态发布不会自动改写它。
 
-2026-12-07：相册和联系页的自动回滚检查已补到仓库接收脚本，服务器上的副本待通过运维入口同步。
+2026-12-07：服务器接收脚本已同步至 `eab780a` 对应版本。以发布用户验证了现役清单和本机 HTTPS 文件哈希，包含相册与联系页。旧脚本的回退副本为 `/var/backups/papercraft-deploy-before-eab780a.nayfSz.py`。
 
 `current` 与 `previous` 位于 `/var/www/papercraft/`，该目录和 `releases` 由 `ubuntu` 管理，既有版本保留，不自动清理。需要紧急退回上一版本时，通过运维入口执行：
 
