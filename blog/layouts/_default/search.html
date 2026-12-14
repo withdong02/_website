@@ -1,7 +1,11 @@
 {{ define "main" }}
 <section class="paper-search">
-  <input id="paper-search-query" type="search" aria-label="Search articles" placeholder="Title, tag or keyword" disabled>
+  <input id="paper-search-query" type="search" aria-label="Search articles" placeholder="Title, tag or keyword" autofocus>
   <p class="paper-search-status" role="status"></p>
+  <div class="paper-search-empty" hidden>
+    {{ partial "lost-pages.html" "search" }}
+    <p>换个关键词试试，或<a href="/posts/">浏览全部文章</a>。</p>
+  </div>
   <button class="paper-search-retry" type="button" hidden>Retry</button>
   <ul class="paper-search-results"></ul>
   <noscript><p>Enable JavaScript to search, or <a href="/posts/">browse articles</a>.</p></noscript>

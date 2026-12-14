@@ -6,12 +6,14 @@
 <body>
   <canvas id="starfield-canvas" aria-hidden="true"></canvas>
   <a class="skip-link" href="#main">Skip to content</a>
-  <div class="paper-page{{ if in (slice "contact" "search") .Layout }} paper-page--full-height{{ end }}">
+  <div class="paper-page">
     {{ partial "sidebar.html" . }}
     <div class="page-col">
-      <h1 class="paper-page-title" id="page-title">{{ if .IsHome }}Articles{{ else }}{{ .Title }}{{ end }}</h1>
-      {{ if ne .Layout "contact" }}
-        {{ partial "blog-navigation.html" . }}
+      {{ if not (and .IsPage (eq .Section "posts")) }}
+        <h1 class="paper-page-title" id="page-title">{{ if .IsHome }}Articles{{ else }}{{ .Title }}{{ end }}</h1>
+        {{ if and (ne .Layout "contact") (ne .Kind "404") }}
+          {{ partial "blog-navigation.html" . }}
+        {{ end }}
       {{ end }}
       <main class="paper" id="main" tabindex="-1" aria-labelledby="page-title">
         {{ block "main" . }}{{ end }}

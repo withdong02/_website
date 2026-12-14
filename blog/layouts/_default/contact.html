@@ -1,32 +1,79 @@
 {{ define "main" }}
-<article class="contact-page">
+<article class="contact-page" lang="en">
   {{ (resources.Get "images/contact/wechat.jpg" | resources.Copy "blog-assets/contact/games/wechat.jpg").Publish }}
-  <ul class="contact-methods" aria-label="联系方式">
-    {{ range slice
-      (dict "name" "QQ 邮箱" "icon" "M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2ZM3.5 7l8.5 6 8.5-6" "file" "spider-solitaire.html")
-      (dict "name" "微信" "icon" "M16 8.5C15.5 5.9 12.7 4 9.4 4 5.6 4 2.5 6.5 2.5 9.5c0 1.5.8 2.8 2 3.8L4 16l3-1.6c.8.3 1.6.4 2.4.4M21.5 14.4c0 1.2-.6 2.3-1.6 3.1l.4 2.1-2.4-1.3c-.6.2-1.3.3-2 .3-3.1 0-5.6-1.9-5.6-4.2s2.5-4.2 5.6-4.2 5.6 1.9 5.6 4.2ZM7 9h.1m4.1 0h.1m2.7 5.2h.1m3.4 0h.1" "file" "minesweeper.html") }}
-      {{ $game := resources.Get (printf "games/%s" .file) | resources.Copy (printf "blog-assets/contact/games/%s" .file) }}
-      {{ $script := printf "%s.js" (path.BaseName .file) }}
-      {{ (resources.Get (printf "games/%s" $script) | resources.Copy (printf "blog-assets/contact/games/%s" $script)).Publish }}
-      <li><a href="{{ $game.RelPermalink }}" aria-label="{{ .name }}">
-        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ .icon }}"/></svg>
+  <div class="winter-letter">
+    <svg class="winter-postage" viewBox="0 0 288 196" aria-hidden="true">
+      <defs>
+        <g id="snow-pine">
+          <path fill="#264e55" d="M-2 0v-12h-14l8-13h-5l8-14h-4L0-58l9 19H5l8 14H8l8 13H2V0Z"/>
+          <path fill="#ebf2ec" d="M0-58l9 19-9-5-9 5Zm-5 19 5 4 5-4 8 14-13-6-13 6Z"/>
+        </g>
+      </defs>
+      <g transform="rotate(7 197 95)">
+        <path fill="#fffaf0" stroke="#fffaf0" stroke-width="7" stroke-dasharray="5 4" d="M131 13h132v164H131Z"/>
+        <path fill="#7398ac" d="M138 20h118v150H138Z"/>
+        <circle cx="224" cy="51" r="16" fill="#f5eac4"/>
+        <path fill="#a3bdc8" d="M138 64l22-14 19 16 12-7 35 18 30-23v60H138Z"/>
+        <path fill="#d4e3e6" d="M138 73l34 12 49-16 35 17v41H138Z"/>
+        <path fill="#fcf8eb" d="M138 93q42-3 69 12t49-6v46H138Z"/>
+        <use href="#snow-pine" x="157" y="100"/>
+        <path fill="#6b4139" d="M183 79V64h8v15"/>
+        <path fill="#b95f4a" d="M174 113V94l19-19 19 19v19Z"/>
+        <path fill="#824437" d="M212 94h16v19h-16Z"/>
+        <path fill="#3e5260" d="M193 74h22l18 23h-22l-18-17-18 17h-8Z"/>
+        <path fill="#fffaf0" d="M165 93l25-23h26l18 23h-24l-17-16-18 16Z"/>
+        <path fill="#ffdf8f" d="M180 96h9v10h-9Zm37 1h6v8h-6Z"/>
+        <path fill="#663f3d" d="M195 96h10v17h-10Z"/>
+        <use href="#snow-pine" x="239" y="121"/>
+        <path fill="#e3ecec" d="M138 123q68-22 118-1v22H138Z"/>
+        <path fill="#fdfaf1" d="M138 119q36 1 59 10t59-7v22H138Z"/>
+        <g fill="#fffaf0">
+          <circle cx="171" cy="33" r="2"/><circle cx="195" cy="50" r="2"/><circle cx="247" cy="35" r="2"/>
+          <circle cx="186" cy="43" r="1"/><circle cx="146" cy="37" r="1.5"/><circle cx="239" cy="61" r="1.5"/>
+          <text x="197" y="162" text-anchor="middle" font-family="Slime Box, sans-serif" font-size="14" letter-spacing="2">WINTER</text>
+        </g>
+      </g>
+      <g transform="rotate(-12 109 131)" fill="none" stroke="currentColor" stroke-width="2" opacity=".8">
+        <path d="M4 107q15-9 32 0t28 0M4 119q15-9 32 0t25 0M4 131q15-9 32 0t24 0M4 143q15-9 32 0t26 0"/>
+        <circle cx="109" cy="131" r="49"/>
+        <circle cx="109" cy="131" r="44" stroke-width="1"/>
+        <path id="winter-postmark" stroke="none" d="M73 131a36 36 0 1 1 72 0"/>
+        <text fill="currentColor" stroke="none" font-size="10" font-weight="600" text-anchor="middle"><textPath href="#winter-postmark" startOffset="50%">blog.withdong02.top</textPath></text>
+        <path d="M68 120h82m-82 22h82m-41 6v18m-8-14 16 10m0-10-16 10"/>
+        <text x="109" y="136" text-anchor="middle" font-size="12" font-weight="700" fill="currentColor" stroke="none" letter-spacing="1">AIR MAIL</text>
+      </g>
+    </svg>
+    <p class="winter-greeting">Dear visitor,</p>
+    <p class="winter-message">Glad you made it to winter.<br>Drop me a line or share a photo.</p>
+    <ul class="contact-methods" aria-label="Contact options">
+      {{ range slice
+        (dict "name" "Email" "icon" "M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2ZM3.5 7l8.5 6 8.5-6" "file" "spider-solitaire.html")
+        (dict "name" "WeChat" "icon" "M16 8.5C15.5 5.9 12.7 4 9.4 4 5.6 4 2.5 6.5 2.5 9.5c0 1.5.8 2.8 2 3.8L4 16l3-1.6c.8.3 1.6.4 2.4.4M21.5 14.4c0 1.2-.6 2.3-1.6 3.1l.4 2.1-2.4-1.3c-.6.2-1.3.3-2 .3-3.1 0-5.6-1.9-5.6-4.2s2.5-4.2 5.6-4.2 5.6 1.9 5.6 4.2ZM7 9h.1m4.1 0h.1m2.7 5.2h.1m3.4 0h.1" "file" "minesweeper.html") }}
+        {{ $game := resources.Get (printf "games/%s" .file) | resources.Copy (printf "blog-assets/contact/games/%s" .file) }}
+        {{ $script := printf "%s.js" (path.BaseName .file) }}
+        {{ (resources.Get (printf "games/%s" $script) | resources.Copy (printf "blog-assets/contact/games/%s" $script)).Publish }}
+        <li><a href="{{ $game.RelPermalink }}">
+          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ .icon }}"/></svg>
+          {{ .name }}
+        </a></li>
+      {{ end }}
+      <li><a href="https://github.com/withdong02" aria-label="GitHub" target="_blank" rel="noopener noreferrer">
+        {{ partial "icon.html" "github" }} GitHub
       </a></li>
-    {{ end }}
-    <li><a href="https://github.com/withdong02" aria-label="GitHub" target="_blank" rel="noopener noreferrer">
-      {{ partial "icon.html" "github" }}
-    </a></li>
-  </ul>
+    </ul>
+    <p class="winter-signature">— withdong02</p>
+  </div>
 
   {{ range slice
-    (dict "id" "friend-links" "title" "友情链接" "links" (slice
+    (dict "id" "friend-links" "title" "Friends" "links" (slice
       (dict "name" "5i1encee" "url" "https://5i1encee.top/" "image" "5i1encee.jpg")
       (dict "name" "z221x" "url" "https://z221x.website/" "image" "z221x.jpg")))
-    (dict "id" "study-links" "title" "推荐网站" "links" (slice
+    (dict "id" "study-links" "title" "Recommended Sites" "links" (slice
       (dict "name" "沉默王二" "url" "https://javabetter.cn/" "image" "erge.png")
       (dict "name" "JavaGuide" "url" "https://javaguide.cn/" "image" "java-guide.png"))) }}
     <section class="contact-link-group" aria-labelledby="{{ .id }}">
       <h2 id="{{ .id }}">{{ .title }}</h2>
-      <ul class="contact-friends">
+      <ul class="contact-friends {{ if eq .id "friend-links" }}postcards{{ else }}bookmarks{{ end }}">
         {{ range .links }}
           {{ $source := resources.Get (printf "images/contact/%s" .image) }}
           {{ $avatar := $source.Fill "72x72 webp" | resources.Copy (printf "blog-assets/contact/%s.webp" (path.BaseName .image)) | fingerprint }}

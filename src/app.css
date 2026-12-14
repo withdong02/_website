@@ -49,10 +49,21 @@ html:has(.scene-scroller) { overflow: hidden; }
   transition: opacity var(--info-fade) ease-out, visibility 0s var(--info-fade);
 }
 
+#root:has(> #info-button[aria-expanded="true"]) .scene-scroller {
+  pointer-events: none;
+}
+
 @media (width < 764px) {
   #root {
     --info-preview-scale: 0.4;
     --info-preview-origin: center 160px;
+  }
+}
+
+@media (width < 764px) and (height < 660px) {
+  #root {
+    --info-preview-scale: 0.32;
+    --info-preview-origin: center 108px;
   }
 }
 

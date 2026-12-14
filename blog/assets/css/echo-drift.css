@@ -16,6 +16,23 @@
 }
 .echo-drift-art { position: absolute; inset: 0; overflow: hidden; }
 .echo-season-defs { position: absolute; }
+.echo-paper > path { fill: color-mix(in srgb, var(--near, var(--paper)) 53%, var(--ink)); }
+.echo-season > .echo-paper {
+  position: absolute;
+  z-index: 2;
+  width: calc(var(--tree-size) * .17);
+  bottom: var(--ground-level);
+  left: 33%;
+  transform-origin: 15% 90%;
+  animation: echo-peek 15.5s ease-in-out infinite;
+}
+@keyframes echo-peek {
+  0%, 10%, 61%, 100% { transform: translateX(-45%) scale(.4); opacity: 0; }
+  18%, 54% { transform: translateX(25%) rotate(12deg); opacity: 1; }
+}
+.lost-pages { display: block; width: min(100%, 280px); margin: 0 auto; filter: drop-shadow(0 2px 1px var(--paper-shadow)); }
+.paper-lost, .paper-search-empty { padding: 32px 0; text-align: center; }
+.paper-lost a, .paper-search-empty a { text-decoration: underline; text-underline-offset: 4px; }
 .echo-season { position: absolute; inset: 0; opacity: 0; background: var(--sky); animation: season-window 62s linear infinite; animation-delay: calc(var(--season-offset, 0s) - var(--season-elapsed, 0ms)); }
 .echo-season::before { content: ""; position: absolute; inset: 0; background: var(--paper-texture) 0 0 / 256px; mix-blend-mode: multiply; opacity: .15; }
 .echo-season--spring { --sky: #f5f1e7; --far: #d7e0c4; --near: #b8ce93; --sprite-x: 0%; --sprite-y: 0%; opacity: 1; }

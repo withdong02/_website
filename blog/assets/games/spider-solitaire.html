@@ -2,28 +2,13 @@
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>蜘蛛纸牌 - 单花色</title>
     <style>
         :root {
             --scale: 1;
-            --card-width: 100px;
-            --card-height: 145px;
-            --column-width: 100px;
-            --card-offset: 30px;
-            --font-size-base: 1;
-        }
-
-        @media (max-height: 700px) {
-            :root { --scale: 0.9; --card-width: 90px; --card-height: 130px; --column-width: 90px; --card-offset: 27px; }
-        }
-        @media (max-height: 600px) {
-            :root { --scale: 0.8; --card-width: 80px; --card-height: 116px; --column-width: 80px; --card-offset: 24px; }
-        }
-        @media (max-height: 500px) {
-            :root { --scale: 0.7; --card-width: 70px; --card-height: 101px; --column-width: 70px; --card-offset: 21px; }
-        }
-        @media (max-height: 400px) {
-            :root { --scale: 0.6; --card-width: 60px; --card-height: 87px; --column-width: 60px; --card-offset: 18px; }
+            --card-width: calc(100px * var(--scale));
+            --card-height: calc(145px * var(--scale));
         }
 
         * {
@@ -34,7 +19,7 @@
         }
 
         body {
-            min-height: 100vh;
+            min-height: 100dvh;
             background: linear-gradient(135deg, #1a4d1a 0%, #0d330d 50%, #0a2a0a 100%);
             font-family: 'Microsoft YaHei', Arial, sans-serif;
             overflow: hidden;
@@ -46,7 +31,7 @@
         .game-container {
             display: flex;
             flex-direction: column;
-            height: 100vh;
+            height: 100dvh;
             padding: calc(10px * var(--scale));
         }
 
@@ -111,8 +96,8 @@
         }
 
         .column {
-            width: var(--column-width);
-            min-height: calc(450px * var(--scale));
+            width: var(--card-width);
+            height: 100%;
             position: relative;
             touch-action: none;
         }
@@ -271,7 +256,8 @@
             display: flex;
             justify-content: space-between;
             align-items: flex-end;
-            height: calc(140px * var(--scale));
+            flex: none;
+            height: calc(195px * var(--scale));
             padding: calc(10px * var(--scale)) calc(20px * var(--scale));
         }
 
@@ -518,6 +504,28 @@
         }
         .contact-return, .contact-reward { display: inline-block; margin: 0 8px; color: #fff; text-underline-offset: 4px; }
         .toolbar .contact-return { align-self: center; margin: 0; font-size: calc(14px * var(--scale)); }
+
+        .toolbar, .modal, .orientation-modal, .message { --scale: 1; }
+        .toolbar { flex-wrap: wrap; padding: 0; }
+        .toolbar-btn, .toolbar .contact-return { min-height: 42px; display: inline-flex; align-items: center; }
+        .modal-content { max-width: 94vw; max-height: 96dvh; overflow: auto; }
+        .stock-count { font-size: max(12px, 14px * var(--scale)); top: -20px; }
+        @media (max-width: 720px) {
+            .card, .card-face, .card-back { border-radius: 4px; }
+            .card-back { border-width: 1px; }
+            .card-face { padding: 2px; }
+            .card-rank { font-size: 14px; }
+            .card-suit-small, .card-corner.bottom { display: none; }
+            .card-center { top: 65%; }
+            .orientation-btns { gap: 8px; }
+            .orientation-btn { padding: 12px; }
+        }
+        @media (max-width: 540px), (max-height: 500px) {
+            .modal-content, .modal-content.small { padding: 12px; }
+            .modal-title { font-size: 24px; margin-bottom: 8px; }
+            .modal-btn { margin-top: 4px; }
+            .toolbar-btn, .timer { padding: 4px 6px; }
+        }
     </style>
 </head>
 <body>

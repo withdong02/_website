@@ -7,6 +7,7 @@ import Spring from "./seasons/spring/scene.jsx";
 import Summer from "./seasons/summer/scene.jsx";
 import Fall from "./seasons/autumn/scene.jsx";
 import CustomCamera from "./camera/camera-rig.jsx";
+import Souvenirs from "./souvenirs.jsx";
 import { useExperienceStore } from "../stores/experience.js";
 
 // Only flag the scene ready once the GPU pipelines are compiled and a few
@@ -55,6 +56,7 @@ const Scene = () => {
         <Spring />
         <Summer />
         <Fall />
+        <Souvenirs />
         <SceneReadySentinel />
       </Suspense>
     </>

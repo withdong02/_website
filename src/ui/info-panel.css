@@ -1,56 +1,115 @@
 .info-panel {
   position: fixed;
   inset: 0;
-  color: #fff;
+  color: #15354a;
   background: #e6e9ec url("/images/white.webp") center / cover;
 }
 
 .info-panel[data-season="spring"] {
   background-color: #92a081;
   background-image: url("/images/green.webp");
+  color: #102d27;
 }
 
 .info-panel[data-season="summer"] {
   background-color: #173d55;
   background-image: url("/images/loading-summer.webp");
+  color: #fff9ea;
 }
 
 .info-panel[data-season="autumn"] {
   background-color: #c18424;
   background-image: url("/images/loading-autumn.webp");
+  color: #341e12;
 }
 
 .info-box {
   position: absolute;
-  inset: 128px clamp(24px, 5vw, 96px) 32px calc(60% + clamp(24px, 4vw, 72px));
+  inset: 80px clamp(18px, 4vw, 96px) 80px calc(60% + clamp(18px, 4vw, 72px));
   display: grid;
   align-content: safe center;
   overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 5px;
 }
 
 .info-box-content {
-  width: min(100%, 30rem);
+  width: min(100%, 28rem);
+  font: clamp(1.1rem, 1.55vw, 1.45rem)/1.25 "Slime Box", sans-serif;
 }
 
 .info-box-title {
-  font-family: "Slime Box", sans-serif;
   font-size: clamp(1.75rem, 3.2vw, 3.25rem);
   font-weight: normal;
   line-height: 1.12;
 }
 
 .info-intro {
-  margin-top: 16px;
-  font-family: "Slime Box", sans-serif;
-  font-size: clamp(1rem, 1.3vw, 1.25rem);
-  line-height: 1.6;
-  text-wrap: pretty;
+  margin: 10px 0 22px;
+  font-size: .9em;
+}
+
+.guide-stop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-top: 1px dashed color-mix(in srgb, currentColor 45%, transparent);
+}
+
+.guide-stop :is(button, a) {
+  display: flex;
+  align-items: center;
+  gap: clamp(6px, 1vw, 16px);
+  min-height: clamp(48px, 8vh, 72px);
+  color: inherit;
+  background: none;
+  border: none;
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.guide-stop button:only-child {
+  width: 100%;
+}
+
+.guide-stop button svg {
+  width: clamp(30px, 3vw, 44px);
+}
+
+.guide-stop .guide-page {
+  margin-left: auto;
+  font-size: .9em;
+}
+
+.guide-stop a {
+  padding-left: calc(.85em + clamp(6px, 1vw, 16px));
+}
+
+.guide-stop button[aria-current] > span:first-of-type,
+.guide-stop button:hover > span:first-of-type,
+.guide-stop a:hover {
+  text-decoration: underline;
+  text-underline-offset: .25em;
+}
+
+.guide-stop :focus-visible {
+  outline: 2px dashed currentColor;
+  outline-offset: 2px;
+  border-radius: 5px;
+}
+
+@media (width >= 764px) and (height < 480px) {
+  .info-box { inset-block: 76px clamp(12px, 100dvh - 314px, 76px); padding-block: 0; }
+  .info-box-title { font-size: 26px; }
+  .info-intro { margin: 2px 0 6px; }
+  .guide-stop :is(button, a) { min-height: 44px; }
 }
 
 @media (width < 764px) {
   .info-box {
-    /* The preview is scaled to 40% around a point 160px from the top. */
-    inset: calc(40% + 114px) clamp(16px, 5vw, 24px) 16px;
+    /* Scene preview is scaled around a point 160px from the top. */
+    inset: calc(40% + 110px) clamp(16px, 5vw, 24px) max(12px, env(safe-area-inset-bottom));
   }
 
   .info-box-content {
@@ -58,7 +117,17 @@
   }
 
   .info-intro {
-    margin-top: 10px;
-    line-height: 1.5;
+    margin: 6px 0 12px;
+  }
+
+  .guide-stop :is(button, a) {
+    min-height: clamp(44px, 6.5vh, 60px);
+    gap: 10px;
+  }
+}
+
+@media (width < 764px) and (height < 660px) {
+  .info-box {
+    inset-block-start: calc(32% + 84px);
   }
 }

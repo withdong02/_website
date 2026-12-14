@@ -1,11 +1,13 @@
 import React from "react";
 import "./zoom-slider.css";
 import { useCameraStore } from "../stores/camera.js";
+import { useExperienceStore } from "../stores/experience.js";
 import { minZoom, maxZoom } from "../scene/camera/scene-zoom.js";
 
 const ZoomSlider = () => {
   const setZoom = useCameraStore((state) => state.setZoom);
   const zoom = useCameraStore((state) => state.zoom);
+  const ready = useExperienceStore(state => state.isExperienceReady && !state.isInfoPanelOpen);
 
   const adjustZoom = direction => {
     const next = Math.round((zoom + direction * 0.1) * 100) / 100;
@@ -13,7 +15,7 @@ const ZoomSlider = () => {
   };
 
   return (
-    <div className="zoom-slider-wrapper">
+    <div className="zoom-slider-wrapper" inert={!ready}>
       <button className="zoom-icon" type="button" aria-label="Zoom out"
         disabled={zoom <= minZoom} onClick={() => adjustZoom(-1)}>
         <svg

@@ -12,6 +12,7 @@ import { useGSAP } from "@gsap/react";
 import { useExperienceStore } from "../stores/experience.js";
 import { sceneReturn, startProgress } from "./navigation.js";
 import { bindSceneZoom } from "./camera/scene-zoom.js";
+import InfoPanel from "../ui/info-panel.jsx";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
@@ -28,6 +29,7 @@ const Experience = () => {
 
   const [lenis, setLenis] = useState(null);
   const hasStarted = useRef(false);
+  const destination = useRef(null);
 
   useEffect(() => {
     if (!isExperienceReady || isInfoPanelOpen) return;
@@ -45,6 +47,16 @@ const Experience = () => {
         hasStarted.current = true;
       }
       lenisInstance.start();
+      if (destination.current !== null) {
+        // Lenis chooses the shortest arc on our infinite scroll range.
+        const offset = (destination.current - startProgress + 1) % 1;
+        destination.current = null;
+        lenisInstance.scrollTo(offset * lenisInstance.limit, {
+          immediate: window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+          duration: 1.1,
+          easing: t => t * t * (3 - 2 * t),
+        });
+      }
     } else {
       lenisInstance.stop();
     }
@@ -54,8 +66,9 @@ const Experience = () => {
     const lenisInstance = lenis?.lenis;
     if (!lenisInstance) return;
 
-    function update(time) {
-      lenisInstance.raf(time * 1000);
+    function update() {
+      // A slow frame must not stretch a guide trip through GSAP's lag smoothing.
+      lenisInstance.raf(performance.now());
     }
     gsap.ticker.add(update);
 
@@ -75,6 +88,7 @@ const Experience = () => {
 
   return (
     <>
+      <InfoPanel onVisit={progress => { destination.current = progress; }} />
       <ReactLenis
         ref={setLenis}
         root={!internalScroll}

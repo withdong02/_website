@@ -54,7 +54,6 @@ function checkPagination(base, total) {
     const html = readFileSync(path.join(output, route, 'index.html'), 'utf8');
     assert.equal(/class="echo-drift"/.test(html), page === 1 && (base === '' || base === 'posts/'), `Only main list first pages carry the seasonal window: ${route}`);
     if (html.includes('class="echo-drift"')) {
-      assert.doesNotMatch(html, /echo-drift-character/, 'The tree replaces Echo in the blog banner');
       assert.equal([...html.matchAll(/class="season-tree"/g)].length, 4, 'Every season needs its tree layer');
       assert.equal([...html.matchAll(/class="season-bench"/g)].length, 4, 'Every season needs its bench layer');
       for (const season of ['spring', 'summer', 'autumn', 'winter']) assert.ok(html.includes(`echo-season--${season}"`), `Missing season: ${season}`);
@@ -76,6 +75,16 @@ function checkPagination(base, total) {
 }
 const homeUrls = checkPagination('', articleCount);
 assert.deepEqual(checkPagination('posts/', articleCount), homeUrls, 'Home and Articles must keep the same order');
+for (const [index, url] of homeUrls.entries()) {
+  const html = readFileSync(path.join(output, url, 'index.html'), 'utf8');
+  const [intro, body] = html.split('<div class="post-content ruled">');
+  assert.match(intro, /class="back-to-posts" href="\/posts\/"/, `Missing overview link before article: ${url}`);
+  assert.match(body, /class="back-to-posts" href="\/posts\/"/, `Missing overview link after article: ${url}`);
+  for (const [rel, expected] of [['prev', homeUrls[index + 1]], ['next', homeUrls[index - 1]]]) {
+    const link = html.match(new RegExp(`<a rel="${rel}" href="([^"]+)"`));
+    assert.equal(link ? decodeURIComponent(link[1]) : undefined, expected, `Wrong ${rel} article: ${url}`);
+  }
+}
 const searchIndex = JSON.parse(readFileSync(path.join(output, 'posts/index.json'), 'utf8'));
 assert.deepEqual(searchIndex.map(post => decodeURIComponent(post.url)).sort(), [...homeUrls].sort(),
   'Search must index every published article and only published articles');

@@ -115,22 +115,25 @@ class SpiderSolitaire {
         const board = document.getElementById('gameBoard');
         if (!board) return;
         board.innerHTML = '';
+        // Ten cards, nine gaps and the board's horizontal padding.
+        const scale = Math.min(1, window.innerWidth / 1132, (window.innerHeight - 50) / 640);
+        document.documentElement.style.setProperty('--scale', scale);
+        const stackSpace = board.clientHeight - 155 * scale;
 
         this.columns.forEach((column, colIndex) => {
             const colEl = document.createElement('div');
             colEl.className = 'column';
             colEl.dataset.colIndex = colIndex;
 
+            const faceUpGap = Math.max(18, 30 * scale);
+            const faceDownGap = 18 * scale;
+            const gap = card => card.faceUp ? faceUpGap : faceDownGap;
+            const stack = column.slice(0, -1).reduce((sum, card) => sum + gap(card), 0);
+            const fit = stack > stackSpace ? stackSpace / stack : 1;
             let currentTop = 0;
-
             column.forEach((card, cardIndex) => {
                 const cardEl = this.createCardElement(card);
-                const computedStyle = getComputedStyle(document.documentElement);
-                const baseOffset = parseFloat(computedStyle.getPropertyValue('--card-offset')) || 30;
-                const cardOffset = column.length > 15
-                    ? Math.max(baseOffset * 0.5, baseOffset - (column.length - 15))
-                    : baseOffset;
-                const offset = card.faceUp ? cardOffset : 18;
+                const offset = gap(card) * fit;
 
                 cardEl.style.top = `${currentTop}px`;
                 cardEl.style.zIndex = cardIndex;
@@ -139,11 +142,8 @@ class SpiderSolitaire {
             });
 
             if (column.length === 0) {
-                const computedStyle = getComputedStyle(document.documentElement);
-                const colWidth = parseFloat(computedStyle.getPropertyValue('--column-width')) || 100;
-                const colHeight = parseFloat(computedStyle.getPropertyValue('--card-height')) || 145;
                 const placeholder = document.createElement('div');
-                placeholder.style.cssText = `width:${colWidth}px;height:${colHeight}px;border:2px dashed rgba(255,255,255,0.3);border-radius:8px;position:absolute;top:0;left:0;`;
+                placeholder.style.cssText = `width:var(--card-width);height:var(--card-height);border:2px dashed rgba(255,255,255,0.3);border-radius:8px;position:absolute;top:0;left:0;`;
                 colEl.appendChild(placeholder);
             }
 
@@ -195,7 +195,7 @@ class SpiderSolitaire {
         const scale = parseFloat(computedStyle.getPropertyValue('--scale')) || 1;
         const cardWidth = 80 * scale;
         const cardSpacing = 35 * scale;
-        const slotWidth = completedCount * cardWidth + (completedCount - 1) * cardSpacing;
+        const slotWidth = cardWidth + Math.max(0, completedCount - 1) * cardSpacing;
         slot.style.width = `${slotWidth}px`;
 
         for (let i = 0; i < completedCount; i++) {
@@ -933,7 +933,11 @@ class SpiderSolitaire {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
-    new SpiderSolitaire();
+    const game = new SpiderSolitaire();
+    window.addEventListener('resize', () => {
+        game.dragState = null;
+        game.render();
+    });
 
     const introModal = document.getElementById('introModal');
     introModal.classList.add('show');

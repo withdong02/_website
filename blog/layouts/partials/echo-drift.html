@@ -38,6 +38,7 @@
         <path d="{{ .path }}" fill="url(#echo-season-paper)" opacity=".18" style="mix-blend-mode:multiply"/>
       </svg>
       {{ end }}
+      {{ if eq .id "spring" }}{{ partial "echo-paper.html" "" }}{{ end }}
       <div class="season-tree"></div>
       <div class="season-bench"></div>
       {{ $particle := .particle }}

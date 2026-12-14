@@ -6,6 +6,9 @@ import { PerspectiveCamera } from "@react-three/drei";
 import { useCameraStore } from "../../stores/camera.js";
 import { useResponsiveStore } from "../../stores/responsive.js";
 import { useExperienceStore } from "../../stores/experience.js";
+import { useSnowContrast } from "./use-snow-contrast.js";
+
+const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
 const CustomCamera = () => {
   const { pointer } = useThree();
@@ -21,6 +24,7 @@ const CustomCamera = () => {
 
   const cameraGroupRef = useRef();
   const cameraRef = useRef();
+  useSnowContrast();
 
   const zoom = useCameraStore((state) => state.zoom);
 
@@ -56,14 +60,16 @@ const CustomCamera = () => {
       return;
     }
 
-    cameraGroupRef.current.position.lerp(targetPosition.current, 0.1);
-    currentLookAt.current.lerp(targetLookAt.current, 0.1);
+    // Keep the original 60 Hz response when frame rates vary.
+    const follow = reducedMotion.matches ? 1 : 1 - Math.pow(.9, delta * 60);
+    cameraGroupRef.current.position.lerp(targetPosition.current, follow);
+    currentLookAt.current.lerp(targetLookAt.current, follow);
 
     cameraGroupRef.current.lookAt(currentLookAt.current);
 
     const isMobile = useResponsiveStore.getState().isMobile;
 
-    currentPointer.current.lerp(isMobile ? { x: 0, y: 0 } : pointer, 1 - Math.exp(-24 * delta));
+    currentPointer.current.lerp(isMobile || reducedMotion.matches ? { x: 0, y: 0 } : pointer, 1 - Math.exp(-24 * delta));
     const parallaxX = currentPointer.current.x * 0.1;
     const parallaxY = currentPointer.current.y * 0.1;
 

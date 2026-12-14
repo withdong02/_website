@@ -15,6 +15,18 @@
 #info-button { right: var(--corner-inset); z-index: 3; }
 .direct-blog { left: var(--corner-inset); }
 
+:is(#info-button, .direct-blog).on-snow,
+#root:has(.loading-screen) + .direct-blog,
+#root:has(.info-panel:not([inert]):not([data-season="summer"])) + .direct-blog,
+#root:has(.info-panel:not([data-season="summer"])) #info-button[aria-expanded="true"] {
+  color: #133248;
+}
+
+#root:has(.info-panel:not([inert])[data-season="summer"]) + .direct-blog,
+#root:has(.info-panel[data-season="summer"]) #info-button[aria-expanded="true"] {
+  color: #fff;
+}
+
 :is(#info-button, .direct-blog):is(:hover, :focus-visible) {
   cursor: pointer;
   border-color: currentColor;

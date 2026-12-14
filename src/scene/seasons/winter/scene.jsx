@@ -1,42 +1,17 @@
 import { useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
-import { Html, useGLTF } from "@react-three/drei";
+import { useGLTF } from "@react-three/drei";
 import { AnimateMesh } from "../../animation/animate-mesh.jsx";
 import { useTextureMaterial } from "../../materials/use-texture-material.jsx";
 import { useCameraStore } from "../../../stores/camera.js";
 import { useCurveProgressStore } from "../../../stores/curve-progress.js";
 import { useExperienceStore } from "../../../stores/experience.js";
-import { rememberScene, sceneLinkInView, sceneSeason } from "../../navigation.js";
+import { rememberScene, sceneSeason } from "../../navigation.js";
 import WinterSnowfall from "./snowfall.jsx";
+import { PaperEntrance } from "../../animation/paper-entrance.jsx";
 import "./scene.css";
 
 const contactPage = "/contact/";
-
-function ContactLink({ node, remember }) {
-  const anchor = useRef();
-  const link = useRef();
-  const wasVisible = useRef(null);
-  const position = useMemo(() => {
-    node.geometry.computeBoundingBox();
-    return node.geometry.boundingBox.getCenter(node.position.clone()).applyMatrix4(node.matrix);
-  }, [node]);
-  const projected = useMemo(() => position.clone(), [position]);
-  useFrame(({ camera, size }) => {
-    if (!anchor.current || !link.current) return;
-    anchor.current.getWorldPosition(projected).project(camera);
-    const visible = sceneLinkInView(projected, size.width, size.height);
-    if (visible === wasVisible.current) return;
-    wasVisible.current = visible;
-    link.current.style.visibility = visible ? "visible" : "hidden";
-    link.current.tabIndex = visible ? 0 : -1;
-  });
-  return <group ref={anchor} position={position}><Html center zIndexRange={[10, 0]}>
-    <a ref={link} className="winter-contact-link" href={contactPage} tabIndex={-1} aria-label="Contact Me" title="Contact Me"
-      onPointerDown={event => { event.stopPropagation(); event.currentTarget.setPointerCapture(event.pointerId); }}
-      onPointerUp={event => event.stopPropagation()}
-      onClick={event => { event.stopPropagation(); remember(); }} />
-  </Html></group>;
-}
 
 const motions = {
   deer: { axis: "z", amplitude: .2, speed: 1.5 },
@@ -84,23 +59,26 @@ export default function WinterLetters(props) {
       if (mesh) mesh.rotation.y = motion === "fire-center" ? angle : -angle;
     }
   });
+  const parts = Object.values(nodes).filter(node => node.isMesh);
+  const mailbox = node => node.name.startsWith("winter-mailbox-") || node.name === "winter-contact-label";
+  const envelope = node => node.name.startsWith("winter-mailbox-envelope");
+  const renderPart = node => {
+    const data = node.userData;
+    const animation = motions[data.motion];
+    const fire = data.motion?.startsWith("fire-");
+    const mesh = <mesh key={node.name} name={node.name} geometry={node.geometry}
+      ref={fire ? mesh => { fires.current[data.motion] = mesh; } : undefined}
+      material={data.surface_gain ? data.atlas === 1 ? tinted.wall : tinted.ground : data.warm_wood ? tinted.cabin : data.atlas === "contact" ? contact : data.paper_tint ? tinted[data.paper_tint] : atlases[data.atlas]}
+      position={animation ? undefined : node.position} rotation={node.rotation} scale={node.scale} />;
+    return animation ? <AnimateMesh key={node.name} position={node.position} {...animation}>{mesh}</AnimateMesh> : mesh;
+  };
   return <group {...props} name="winter-letters" dispose={null}>
-    {Object.values(nodes).filter(node => node.isMesh).map(node => {
-      const data = node.userData;
-      const animation = motions[data.motion];
-      const fire = data.motion?.startsWith("fire-");
-      const mailbox = node.name.startsWith("winter-mailbox-") || node.name === "winter-contact-label";
-      const mesh = <mesh key={node.name} name={node.name} geometry={node.geometry}
-        onClick={interactive && mailbox ? event => {
-          if (event.delta > 5) return;
-          event.stopPropagation(); remember(); window.location.assign(contactPage);
-        } : undefined}
-        ref={fire ? mesh => { fires.current[data.motion] = mesh; } : undefined}
-        material={data.surface_gain ? data.atlas === 1 ? tinted.wall : tinted.ground : data.warm_wood ? tinted.cabin : data.atlas === "contact" ? contact : data.paper_tint ? tinted[data.paper_tint] : atlases[data.atlas]}
-        position={animation ? undefined : node.position} rotation={node.rotation} scale={node.scale} />;
-      return animation ? <AnimateMesh key={node.name} position={node.position} {...animation}>{mesh}</AnimateMesh> : mesh;
-    })}
-    {interactive && <ContactLink node={nodes["winter-contact-label"]} remember={remember} />}
+    {parts.filter(node => !mailbox(node)).map(renderPart)}
+    <PaperEntrance active={interactive} node={nodes["winter-contact-label"]} remember={remember}
+      href={contactPage} label="Contact Me" className="winter-contact-link" lift={.045} tilt={-.12}
+      stationary={parts.filter(node => mailbox(node) && !envelope(node)).map(renderPart)}>
+      {parts.filter(envelope).map(renderPart)}
+    </PaperEntrance>
     <WinterSnowfall />
   </group>;
 }

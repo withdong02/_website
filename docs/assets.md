@@ -1,5 +1,7 @@
 # 素材与重建
 
+四季小道具由 `src/scene/souvenirs.jsx` 按分层轮廓生成薄纸几何，复用 `summer-blog-paper.webp` 与春季回声模型及贴图，不需要单独导出。博客 `echo-paper.html` 使用 `assets/source/images/spring-echo.svg` 的轮廓和胶囊眼，若更新源轮廓需同步核对。邮票与空状态插画位于 Hugo 模板内。照片墙本地联调使用 `http://127.0.0.1:5175/`，跨域响应不匹配时浏览器可显示普通相册图片，但不能把图片用作三维纹理。
+
 源文件在 `assets/`，发布资源在 `public/`，生成工具在 `scripts/assets/`。源模型和贴图保留原始字节；运行时也使用的上游文件继续共用 `public/` 中的一份。
 
 ## 相册照片
@@ -94,7 +96,7 @@ Vite 的主包体积提醒针对单个精简后的 JavaScript 文件，按 gzip 
 
 输出 `public/models/spring-introduction.glb`、`public/textures/spring-introduction.webp` 和 `public/textures/spring-introduction-text.webp`。修改文案时同步核对 `docs/design.md`、生成脚本和介绍检查；原介绍同时包含字形和烘焙字痕，不能只改字形后保留旧字痕。
 
-春季回声复用 `assets/source/images/spring-echo.svg` 的原轮廓及当前胶囊双眼，生成独立湖蓝纸片和纸纹图集；只在美术重建时运行，依赖同上，不需要访问旧博客目录：
+春季回声复用 `assets/source/images/spring-echo.svg` 的原轮廓及当前胶囊双眼，生成独立湖蓝纸片和纸纹图集，运行时按身体网格的 paper_color 换算四季纸色，双眼沿用原图集；只在美术重建时运行，依赖同上，不需要访问旧博客目录：
 
 ```powershell
 & 'D:\Blender Foundation\Blender 5.2\blender.exe' --background --factory-startup --disable-autoexec --python-exit-code 1 --python scripts/assets/build-spring-echo.py

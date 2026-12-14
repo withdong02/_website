@@ -11,7 +11,21 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--ink); outline-o
 .album-loading { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100dvh; z-index: 100; display: grid; place-items: center; margin: 0; background: var(--paper); color: var(--ink); font: clamp(18px, 4vw, 24px) "Slime Box", sans-serif; }
 body:has(.album-loading) :is(.paper-masthead, .paper-page-title, .skip-link, .footer) { visibility: hidden; }
 .photo-grid::after { content: ""; flex: 99999 1 0; }
-.photo { display: block; min-width: 0; max-width: 100%; flex: calc(var(--photo-ratio) * 100) 1 calc(var(--photo-ratio) * var(--row-height)); cursor: zoom-in; }
+.photo {
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+  flex: calc(var(--photo-ratio) * 100) 1 calc(var(--photo-ratio) * var(--row-height));
+  cursor: zoom-in;
+  box-shadow: 0 0 0 4px #fffaf0, 0 5px 10px 2px var(--paper-shadow);
+}
+:root[data-theme="dark"] .photo { box-shadow: 0 0 0 4px #c9c5b9, 0 5px 10px 2px var(--paper-shadow); }
+.photo:focus-visible { outline-color: #99601e; outline-offset: 7px; }
+:root[data-theme="dark"] .photo:focus-visible { outline-color: #efbf7c; }
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .photo { transition: transform 200ms ease-out; }
+  .photo:is(:hover, :focus-visible) { transform: translateY(-3px); }
+}
 .photo img { display: block; width: 100%; height: auto; aspect-ratio: var(--photo-ratio); background: var(--edge); }
 .empty-state { min-height: 390px; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 32px 0 56px; text-align: center; }
 .empty-frame { display: block; width: 76px; height: 62px; border: 8px solid var(--page); border-bottom-width: 16px; box-shadow: 0 3px 8px #63452e15; background: #e5dac5; margin-bottom: 28px; }
@@ -30,5 +44,5 @@ body:has(.album-loading) :is(.paper-masthead, .paper-page-title, .skip-link, .fo
 .pswp .pswp__button--arrow:disabled { display: block; opacity: .25; }
 @media (hover: hover) and (pointer: fine) { .photo img { filter: grayscale(1); transition: filter 220ms ease-out; } .photo:hover img, .photo:focus-visible img { filter: grayscale(0); } }
 @media (max-width: 800px) { .photo-grid { --row-height: 210px; gap: 18px; } }
-@media (max-width: 520px) { .photo-grid { --row-height: 140px; gap: 12px; } .empty-state { min-height: 350px; } }
+@media (max-width: 520px) { .photo-grid { --row-height: 140px; gap: 16px; } .empty-state { min-height: 350px; } }
 @media (prefers-reduced-motion: reduce) { .photo img { transition: none; } .pswp { --pswp-transition-duration: 0ms; } }

@@ -1,45 +1,19 @@
-import { useEffect, useMemo, useRef, useState } from "react";
-import { useFrame } from "@react-three/fiber";
-import { Html, useGLTF } from "@react-three/drei";
+import { useEffect, useMemo, useState } from "react";
+import { useGLTF } from "@react-three/drei";
 import { LoadingManager, TextureLoader } from "three";
 import { useTextureMaterial } from "../../materials/use-texture-material.jsx";
 import { useCurveProgressStore } from "../../../stores/curve-progress.js";
 import { useCameraStore } from "../../../stores/camera.js";
 import { useExperienceStore } from "../../../stores/experience.js";
-import { rememberScene, sceneLinkInView } from "../../navigation.js";
+import { rememberScene } from "../../navigation.js";
 import albumPhotos from "virtual:album-photos";
+import { PaperEntrance } from "../../animation/paper-entrance.jsx";
 import "./scene.css";
 
 // Photos load in the background so COS cannot block entry to the scene.
 const albumTextureLoader = new TextureLoader(new LoadingManager());
 
-function AlbumLink({ node, remember }) {
-  const group = useRef();
-  const link = useRef();
-  const wasVisible = useRef(null);
-  const point = useMemo(() => node.position.clone(), [node]);
-  useFrame(({ camera, size }) => {
-    if (!link.current || !group.current) return;
-    group.current.getWorldPosition(point).project(camera);
-    const visible = sceneLinkInView(point, size.width, size.height);
-    if (visible === wasVisible.current) return;
-    wasVisible.current = visible;
-    link.current.style.visibility = visible ? "visible" : "hidden";
-    link.current.tabIndex = visible ? 0 : -1;
-  });
-  const position = useMemo(() => {
-    node.geometry.computeBoundingBox();
-    return node.geometry.boundingBox.getCenter(node.position.clone()).applyMatrix4(node.matrix);
-  }, [node]);
-  return <group ref={group} position={position}><Html center zIndexRange={[10, 0]}>
-    <a ref={link} className="autumn-album-link" href="/albums/" tabIndex={-1} aria-label="Albums" title="Albums"
-      onPointerDown={event => { event.stopPropagation(); event.currentTarget.setPointerCapture(event.pointerId); }}
-      onPointerUp={event => event.stopPropagation()}
-      onClick={event => { event.stopPropagation(); remember(); }} />
-  </Html></group>;
-}
-
-function PhotoInsert({ node, src, demo, photo, transparent = false, ...entranceEvents }) {
+function PhotoInsert({ node, src, demo, photo, transparent = false }) {
   const material = useTextureMaterial(photo ? "/textures/autumn-album-sample.webp" : src, { side: "double", transparent });
   const [readySrc, setReadySrc] = useState(null);
   useEffect(() => {
@@ -88,7 +62,7 @@ function PhotoInsert({ node, src, demo, photo, transparent = false, ...entranceE
     copy.setAttribute("uv", uv);
     return copy;
   }, [node.geometry, node.userData.photo_index, node.userData.book_page, demo, photo]);
-  return <mesh {...entranceEvents} name={node.name} geometry={geometry} material={material} visible={!photo || readySrc === src}
+  return <mesh name={node.name} geometry={geometry} material={material} visible={!photo || readySrc === src}
     position={node.position} rotation={node.rotation} scale={node.scale} />;
 }
 
@@ -102,38 +76,42 @@ export default function AutumnAlbumSample({ photoUrl, photoUrls = [], ...props }
   const foldedMaterial = useTextureMaterial("/textures/autumn-album-sample.webp", { side: "double" });
   const meshes = Object.values(nodes).filter(node => node.isMesh);
   const remember = () => rememberScene(useCurveProgressStore.getState().scrollProgress, useCameraStore.getState().zoom);
-  useEffect(() => () => { document.body.style.cursor = ""; }, [interactive]);
-  const entranceEvents = {
-    onClick: event => {
-      if (event.delta > 5) return;
-      const photoIndex = event.object.name.match(/^autumn-photo-(?:insert|frame|clip)-(\d+)$/)?.[1];
-      const photo = albumPhotos[photoIndex];
-      event.stopPropagation(); remember(); window.location.assign(photo ? `/albums/#photo=${photo.id}` : "/albums/");
-    },
-    onPointerOver: () => { document.body.style.cursor = "pointer"; },
-    onPointerOut: () => { document.body.style.cursor = ""; },
-  };
   const renderPart = node => {
-    const events = interactive && /^autumn-(photo-|gallery-)/.test(node.name) ? entranceEvents : undefined;
     if (node.userData.book_page !== undefined) {
       return <PhotoInsert key={node.name} node={node} src="/textures/autumn-book-text.webp" transparent />;
     }
     if (node.name === "autumn-gallery-title") {
-      return <PhotoInsert key={node.name} node={node} src="/textures/autumn-gallery-label.webp" {...events} />;
+      return <PhotoInsert key={node.name} node={node} src="/textures/autumn-gallery-label.webp" />;
     }
     if (node.userData.replaceable_photo) {
       const photo = albumPhotos[node.userData.photo_index];
       const src = photoUrls[node.userData.photo_index] || photoUrl || photo?.thumb;
-      return <PhotoInsert key={node.name} node={node} {...events}
+      return <PhotoInsert key={node.name} node={node}
         src={src || "/textures/autumn-photo-previews.webp"} demo={!src} photo={!photoUrl && !photoUrls.length ? photo : undefined} />;
     }
-    return <mesh key={node.name} {...events} name={node.name} geometry={node.geometry}
+    return <mesh key={node.name} name={node.name} geometry={node.geometry}
       material={node.name.startsWith("autumn-paper-crane-") ? foldedMaterial : material}
       position={node.position} rotation={node.rotation} scale={node.scale} />;
   };
   return <group {...props} name="autumn-album-sample" dispose={null}>
-    {meshes.map(renderPart)}
-    {interactive && <AlbumLink node={nodes["autumn-gallery-title"]} remember={remember} />}
+    {meshes.filter(node => !/^autumn-(photo-|gallery-)/.test(node.name)).map(renderPart)}
+    {meshes.filter(node => node.userData.replaceable_photo).map(node => {
+      const index = node.userData.photo_index;
+      const frame = nodes[`autumn-photo-frame-${index}`];
+      const photo = albumPhotos[index];
+      return <PaperEntrance key={node.name} active={interactive} node={frame} remember={remember}
+        href={photo ? `/albums/#photo=${photo.id}` : "/albums/"} lift={0}
+        tilt={index % 2 ? -.085 : .085} delay={index * .08}>
+        {renderPart(frame)}
+        {renderPart(node)}
+        {renderPart(nodes[`autumn-photo-clip-${index}`])}
+      </PaperEntrance>;
+    })}
+    <PaperEntrance active={interactive} node={nodes["autumn-gallery-title"]} remember={remember}
+      href="/albums/" label="Albums" className="autumn-album-link"
+      stationary={meshes.filter(node => node.name.startsWith("autumn-photo-rope-")).map(renderPart)}>
+      {meshes.filter(node => node.name.startsWith("autumn-gallery-")).map(renderPart)}
+    </PaperEntrance>
   </group>;
 }
 
